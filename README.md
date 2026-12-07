@@ -12,7 +12,7 @@ FAST-LIO（Fast LiDAR-Inertial Odometry）是香港大学 MaRS 实验室的激�
 | 包 | 角色 | 包内说明 |
 | --- | --- | --- |
 | `ikd_tree` | 增量 k-d 树 | [ikd_tree/README.md](ikd_tree/README.md) |
-| `manifold_toolkit` | 流形类型和复合流形，头文件库 | [manifold_toolkit/readme.md](manifold_toolkit/readme.md) |
+| `manifold_toolkit` | 流形类型和复合流形，头文件库 | [manifold_toolkit/README.md](manifold_toolkit/README.md) |
 | `ikfom` | 流形上的迭代卡尔曼滤波，头文件库，依赖 `manifold_toolkit` | [ikfom/README.md](ikfom/README.md) |
 | `fast_lio` | 里程计节点，依赖 `ikd_tree` 和 `ikfom` | [fast_lio/README.md](fast_lio/README.md) |
 

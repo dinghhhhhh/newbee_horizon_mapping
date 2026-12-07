@@ -14,7 +14,7 @@
 | --- | --- | --- |
 | [ikd_tree](../ikd_tree/README.md) | 局部地图。插入、按盒子删除、k 近邻 | 点类型是 `PointXYZINormal` |
 | [ikfom](../ikfom/README.md) | 流形上的迭代卡尔曼滤波，类是 `esekfom::Esekf` | 预测和更新的公式在那边 |
-| [manifold_toolkit](../manifold_toolkit/readme.md) | `vect`、`SO3`、`S2` 和复合状态 | 本包不直接依赖它，由 `ikfom` 引进来 |
+| [manifold_toolkit](../manifold_toolkit/README.md) | `vect`、`SO3`、`S2` 和复合状态 | 本包不直接依赖它，由 `ikfom` 引进来 |
 
 状态和运动模型写在本包的 `src/use_ikfom.hpp`，滤波库只提供 `predict` 和 `update`。
 
