@@ -59,6 +59,8 @@ find_package(pcl_conversions REQUIRED)
 find_package(ikd_tree REQUIRED)
 find_package(ikfom REQUIRED)
 find_package(utils REQUIRED)
+find_package(livox_preprocess REQUIRED)
+find_package(lidar_undistort REQUIRED)
 
 set(dependencies
   rclcpp
@@ -71,6 +73,8 @@ set(dependencies
   ikd_tree
   ikfom
   utils
+  livox_preprocess
+  lidar_undistort
 )
 
 # Thirdparty libraries
@@ -84,7 +88,6 @@ add_executable(fastlio_mapping
   src/imu_process.cpp
   src/lidar_inertial_odometry.cpp
   src/lidar_mapping_node.cpp
-  src/pointcloud_process.cpp
 )
 
 target_include_directories(fastlio_mapping PRIVATE
@@ -98,6 +101,8 @@ target_link_libraries(fastlio_mapping
   ikd_tree::ikd_tree
   ikfom::ikfom
   utils::utils
+  livox_preprocess::livox_preprocess
+  lidar_undistort::lidar_undistort
 )
 
 ament_target_dependencies(fastlio_mapping ${dependencies})

@@ -22,7 +22,7 @@
 #include <ikd_tree/ikd_tree.h>
 
 #include "imu_process.hpp"
-#include "pointcloud_process.h"
+#include <livox_preprocess/livox_preprocessor.h>
 
 class LidarInertialOdometry
 {
@@ -216,7 +216,7 @@ private:
   StateIkfom state_point_;
   vect3 pos_lid_;
 
-  std::shared_ptr<PointcloudProcess> pointcloud_process_;
+  std::shared_ptr<LivoxPreprocessor> pointcloud_process_;
   std::shared_ptr<ImuProcess> p_imu_;
 
   double epsi_[23] = {0.001};

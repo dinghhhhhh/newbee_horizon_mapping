@@ -20,7 +20,7 @@ LidarInertialOdometry::LidarInertialOdometry(const Options &options)
     x_axis_point_world_(LIDAR_SP_LEN, 0.0, 0.0),
     lidar_t_wrt_imu_(Zero3d),
     lidar_r_wrt_imu_(Eye3d),
-    pointcloud_process_(new PointcloudProcess()),
+    pointcloud_process_(new LivoxPreprocessor(livoxLioConfig())),
     p_imu_(new ImuProcess())
 {
   active_ = this;
@@ -48,10 +48,8 @@ LidarInertialOdometry::LidarInertialOdometry(const Options &options)
   pcl_wait_pub_.reset(new PointCloudXYZI());
   pcl_wait_save_.reset(new PointCloudXYZI());
 
-  pointcloud_process_->blind_ = options.blind;
-  pointcloud_process_->n_scans_ = options.scan_line;
-  pointcloud_process_->point_filter_num_ = options.point_filter_num;
-  pointcloud_process_->feature_enabled_ = options.feature_extract_enable;
+  pointcloud_process_->set(options.feature_extract_enable, options.blind, options.point_filter_num);
+  pointcloud_process_->setNScans(options.scan_line);
 
   fov_deg_full_ = (options.fov_deg + 10.0) > 179.9 ? 179.9 : (options.fov_deg + 10.0);
   half_fov_cos_ = std::cos((fov_deg_full_) * 0.5 * PI_M / 180.0);
@@ -209,7 +207,7 @@ void LidarInertialOdometry::pushLidar(const sensor_msgs::msg::PointCloud2::Uniqu
   }
 
   PointCloudXYZI::Ptr ptr(new PointCloudXYZI());
-  pointcloud_process_->process(msg, ptr);
+  pointcloud_process_->process(*msg, ptr);
   lidar_buffer_.push_back(ptr);
   time_buffer_.push_back(last_timestamp_lidar_);
   s_plot11_[scan_count_] = omp_get_wtime() - preprocess_start_time;

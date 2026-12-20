@@ -28,6 +28,8 @@
   <depend>ikd_tree</depend>
   <depend>ikfom</depend>
   <depend>utils</depend>
+  <depend>livox_preprocess</depend>
+  <depend>lidar_undistort</depend>
 
   <export>
     <build_type>ament_cmake</build_type>

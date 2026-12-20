@@ -29,7 +29,7 @@
             time_offset_lidar_to_imu: 0.0
 
         preprocess:
-            # MID-360 线数。点的 line 必须小于该值，特征提取时才按线分桶。
+            # Mid-360 为 4 路激光通道，非机械扫描线。协议点里没有 line，驱动写成 0–3。
             scan_line:  4
             # 盲区半径（米）。更近的点丢弃。
             blind: 0.5

@@ -6,6 +6,7 @@
 #include <omp.h>
 
 #include "imu_process.hpp"
+#include <lidar_undistort/lidar_undistort.h>
 
 namespace {
 bool timeList(PointType &x, PointType &y)
@@ -238,41 +239,12 @@ void ImuProcess::undistortPcl(const MeasureGroup &meas, esekfom::Esekf<StateIkfo
   last_imu_ = meas.imu_.back();
   last_lidar_end_time_ = pcl_end_time;
 
-  /*** undistort each lidar point (backward propagation) ***/
-  if (pcl_out.points.begin() == pcl_out.points.end()) return;
-  auto it_pcl = pcl_out.points.end() - 1;
-  for (auto it_kp = imu_pose_.end() - 1; it_kp != imu_pose_.begin(); it_kp--)
-  {
-    auto head = it_kp - 1;
-    auto tail = it_kp;
-    R_imu<<MAT_FROM_ARRAY(head->rot);
-    // cout<<"head imu acc: "<<acc_imu.transpose()<<endl;
-    vel_imu<<VEC_FROM_ARRAY(head->vel);
-    pos_imu<<VEC_FROM_ARRAY(head->pos);
-    acc_imu<<VEC_FROM_ARRAY(tail->acc);
-    angvel_avr<<VEC_FROM_ARRAY(tail->gyr);
-
-    for(; it_pcl->curvature / double(1000) > head->offset_time; it_pcl --)
-    {
-      dt = it_pcl->curvature / double(1000) - head->offset_time;
-
-      // 点在时刻 i 的雷达系，先到 IMU 系，再乘当时的姿态得到世界系，
-      // 减去帧末 IMU 位置后转回帧末姿态，最后变回雷达系。
-      // T_ei 是时刻 i 的 IMU 位置相对帧末位置，在世界系下。
-      M3D R_i(R_imu * exp_so3(angvel_avr, dt));
-      
-      V3D P_i(it_pcl->x, it_pcl->y, it_pcl->z);
-      V3D T_ei(pos_imu + vel_imu * dt + 0.5 * acc_imu * dt * dt - imu_state.pos_);
-      V3D P_compensate = imu_state.offset_r_l_i_.conjugate() * (imu_state.rot_.conjugate() * (R_i * (imu_state.offset_r_l_i_ * P_i + imu_state.offset_t_l_i_) + T_ei) - imu_state.offset_t_l_i_);// not accurate!
-      
-      // save Undistorted points and their rotation
-      it_pcl->x = P_compensate(0);
-      it_pcl->y = P_compensate(1);
-      it_pcl->z = P_compensate(2);
-
-      if (it_pcl == pcl_out.points.begin()) break;
-    }
-  }
+  // 按 Pose6D 轨迹把点补偿到帧末雷达系。FAST-LIO 把间隔平均角速度、加速度写在区间末端。
+  const M3D lidar_r_wrt_imu = imu_state.offset_r_l_i_.toRotationMatrix();
+  const V3D lidar_t_wrt_imu = imu_state.offset_t_l_i_;
+  const M3D rot_end = imu_state.rot_.toRotationMatrix();
+  const V3D pos_end = imu_state.pos_;
+  undistortToScanEnd(pcl_out, imu_pose_, lidar_r_wrt_imu, lidar_t_wrt_imu, rot_end, pos_end, ImuRateSource::IntervalTail);
 }
 
 // 前 MAX_INI_COUNT 次只做初始化并直接返回，点云不去畸变。
