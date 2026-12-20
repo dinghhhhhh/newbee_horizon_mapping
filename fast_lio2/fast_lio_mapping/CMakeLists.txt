@@ -1,8 +1,8 @@
 cmake_minimum_required(VERSION 3.8)
-project(fast_lio)
+project(fastlio_mapping)
 
 if(NOT "$ENV{ROS_DISTRO}" STREQUAL "jazzy")
-  message(FATAL_ERROR "fast_lio only supports ROS 2 Jazzy, current ROS_DISTRO is '$ENV{ROS_DISTRO}'")
+  message(FATAL_ERROR "fastlio_mapping only supports ROS 2 Jazzy, current ROS_DISTRO is '$ENV{ROS_DISTRO}'")
 endif()
 
 if(NOT CMAKE_BUILD_TYPE)
@@ -56,9 +56,9 @@ find_package(sensor_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(pcl_ros REQUIRED)
 find_package(pcl_conversions REQUIRED)
-find_package(rosidl_default_generators REQUIRED)
 find_package(ikd_tree REQUIRED)
 find_package(ikfom REQUIRED)
+find_package(utils REQUIRED)
 
 set(dependencies
   rclcpp
@@ -70,6 +70,7 @@ set(dependencies
   pcl_conversions
   ikd_tree
   ikfom
+  utils
 )
 
 # Thirdparty libraries
@@ -79,36 +80,28 @@ find_package(PCL REQUIRED COMPONENTS common io)
 message(Eigen: ${EIGEN3_INCLUDE_DIR})
 message(STATUS "PCL: ${PCL_INCLUDE_DIRS}")
 
-set(msg_files
-  "msg/Pose6D.msg"
-)
-
-rosidl_generate_interfaces(${PROJECT_NAME}
-  ${msg_files}
-)
-ament_export_dependencies(rosidl_default_runtime)
-
 add_executable(fastlio_mapping
-  src/imu_processing.cpp
+  src/imu_process.cpp
   src/lidar_inertial_odometry.cpp
   src/lidar_mapping_node.cpp
-  src/pointcloud_preprocess.cpp)
+  src/pointcloud_process.cpp
+)
+
 target_include_directories(fastlio_mapping PRIVATE
   ${CMAKE_CURRENT_SOURCE_DIR}/src
   ${PCL_INCLUDE_DIRS}
 )
+
 target_link_libraries(fastlio_mapping
   ${PCL_LIBRARIES}
   Eigen3::Eigen
   ikd_tree::ikd_tree
   ikfom::ikfom
+  utils::utils
 )
 
-rosidl_get_typesupport_target(cpp_typesupport_target
-  ${PROJECT_NAME} "rosidl_typesupport_cpp")
-target_link_libraries(fastlio_mapping ${cpp_typesupport_target})
-
 ament_target_dependencies(fastlio_mapping ${dependencies})
+
 
 # ---------------- Install --------------- #
 install(TARGETS fastlio_mapping

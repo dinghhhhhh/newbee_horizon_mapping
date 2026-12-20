@@ -10,7 +10,7 @@
 #include <pcl/io/pcd_io.h>
 
 #include "common_define.h"
-#include "so3_math.h"
+#include <utils/so3_math.h>
 
 LidarInertialOdometry *LidarInertialOdometry::active_ = nullptr;
 
@@ -20,7 +20,7 @@ LidarInertialOdometry::LidarInertialOdometry(const Options &options)
     x_axis_point_world_(LIDAR_SP_LEN, 0.0, 0.0),
     lidar_t_wrt_imu_(Zero3d),
     lidar_r_wrt_imu_(Eye3d),
-    pointcloud_preprocess_(new PointCloudPreprocess()),
+    pointcloud_process_(new PointcloudProcess()),
     p_imu_(new ImuProcess())
 {
   active_ = this;
@@ -48,10 +48,10 @@ LidarInertialOdometry::LidarInertialOdometry(const Options &options)
   pcl_wait_pub_.reset(new PointCloudXYZI());
   pcl_wait_save_.reset(new PointCloudXYZI());
 
-  pointcloud_preprocess_->blind_ = options.blind;
-  pointcloud_preprocess_->n_scans_ = options.scan_line;
-  pointcloud_preprocess_->point_filter_num_ = options.point_filter_num;
-  pointcloud_preprocess_->feature_enabled_ = options.feature_extract_enable;
+  pointcloud_process_->blind_ = options.blind;
+  pointcloud_process_->n_scans_ = options.scan_line;
+  pointcloud_process_->point_filter_num_ = options.point_filter_num;
+  pointcloud_process_->feature_enabled_ = options.feature_extract_enable;
 
   fov_deg_full_ = (options.fov_deg + 10.0) > 179.9 ? 179.9 : (options.fov_deg + 10.0);
   half_fov_cos_ = std::cos((fov_deg_full_) * 0.5 * PI_M / 180.0);
@@ -186,7 +186,7 @@ void LidarInertialOdometry::pushLidar(const sensor_msgs::msg::PointCloud2::Uniqu
 {
   mtx_buffer_.lock();
   scan_count_++;
-  double cur_time = getTimeSec(msg->header.stamp);
+  double cur_time = stamp_to_sec(msg->header.stamp);
   double preprocess_start_time = omp_get_wtime();
   if (!is_first_lidar_ && cur_time < last_timestamp_lidar_)
   {
@@ -209,7 +209,7 @@ void LidarInertialOdometry::pushLidar(const sensor_msgs::msg::PointCloud2::Uniqu
   }
 
   PointCloudXYZI::Ptr ptr(new PointCloudXYZI());
-  pointcloud_preprocess_->process(msg, ptr);
+  pointcloud_process_->process(msg, ptr);
   lidar_buffer_.push_back(ptr);
   time_buffer_.push_back(last_timestamp_lidar_);
   s_plot11_[scan_count_] = omp_get_wtime() - preprocess_start_time;
@@ -221,13 +221,13 @@ void LidarInertialOdometry::pushImu(const sensor_msgs::msg::Imu::UniquePtr &msg_
 {
   publish_count_++;
   sensor_msgs::msg::Imu::SharedPtr msg(new sensor_msgs::msg::Imu(*msg_in));
-  msg->header.stamp = getRosTime(getTimeSec(msg_in->header.stamp) - time_diff_lidar_to_imu_);
+  msg->header.stamp = stamp_to_ros_time(stamp_to_sec(msg_in->header.stamp) - time_diff_lidar_to_imu_);
   if (std::abs(timediff_lidar_wrt_imu_) > 0.1 && time_sync_enable_)
   {
-    msg->header.stamp = rclcpp::Time(timediff_lidar_wrt_imu_ + getTimeSec(msg_in->header.stamp));
+    msg->header.stamp = rclcpp::Time(timediff_lidar_wrt_imu_ + stamp_to_sec(msg_in->header.stamp));
   }
 
-  double timestamp = getTimeSec(msg->header.stamp);
+  double timestamp = stamp_to_sec(msg->header.stamp);
   mtx_buffer_.lock();
   if (timestamp < last_timestamp_imu_)
   {
@@ -269,11 +269,11 @@ bool LidarInertialOdometry::syncPackages(MeasureGroup &meas)
 
   if (last_timestamp_imu_ < lidar_end_time_) return false;
 
-  double imu_time = getTimeSec(imu_buffer_.front()->header.stamp);
+  double imu_time = stamp_to_sec(imu_buffer_.front()->header.stamp);
   meas.imu_.clear();
   while ((!imu_buffer_.empty()) && (imu_time < lidar_end_time_))
   {
-    imu_time = getTimeSec(imu_buffer_.front()->header.stamp);
+    imu_time = stamp_to_sec(imu_buffer_.front()->header.stamp);
     if (imu_time > lidar_end_time_) break;
     meas.imu_.push_back(imu_buffer_.front());
     imu_buffer_.pop_front();
@@ -302,7 +302,7 @@ void LidarInertialOdometry::mapIncremental()
       mid_point.x = floor(feats_down_world_->points[i].x / filter_size_map_min_) * filter_size_map_min_ + 0.5 * filter_size_map_min_;
       mid_point.y = floor(feats_down_world_->points[i].y / filter_size_map_min_) * filter_size_map_min_ + 0.5 * filter_size_map_min_;
       mid_point.z = floor(feats_down_world_->points[i].z / filter_size_map_min_) * filter_size_map_min_ + 0.5 * filter_size_map_min_;
-      float dist = calcDist(feats_down_world_->points[i], mid_point);
+      float dist = calc_dist(feats_down_world_->points[i], mid_point);
       if (fabs(points_near[0].x - mid_point.x) > 0.5 * filter_size_map_min_ &&
           fabs(points_near[0].y - mid_point.y) > 0.5 * filter_size_map_min_ &&
           fabs(points_near[0].z - mid_point.z) > 0.5 * filter_size_map_min_)
@@ -313,7 +313,7 @@ void LidarInertialOdometry::mapIncremental()
       for (int readd_i = 0; readd_i < NUM_MATCH_POINTS; readd_i++)
       {
         if (points_near.size() < NUM_MATCH_POINTS) break;
-        if (calcDist(points_near[readd_i], mid_point) < dist)
+        if (calc_dist(points_near[readd_i], mid_point) < dist)
         {
           need_add = false;
           break;
@@ -336,7 +336,7 @@ void LidarInertialOdometry::mapIncremental()
 
 void LidarInertialOdometry::dumpLioStateToLog(FILE *log_file) const
 {
-  V3D rot_ang(log(state_point_.rot_.toRotationMatrix()));
+  V3D rot_ang(log_so3(state_point_.rot_.toRotationMatrix()));
   fprintf(log_file, "%lf ", measures_.lidar_beg_time_ - first_lidar_time_);
   fprintf(log_file, "%lf %lf %lf ", rot_ang(0), rot_ang(1), rot_ang(2));
   fprintf(log_file, "%lf %lf %lf ", state_point_.pos_(0), state_point_.pos_(1), state_point_.pos_(2));
@@ -386,7 +386,7 @@ void LidarInertialOdometry::matchAndFill(StateIkfom &s, esekfom::DynShareDataStr
 
     VF(4) pabcd;
     point_selected_surf_[i] = false;
-    if (estiPlane(pabcd, points_near, 0.1f))
+    if (esti_plane(pabcd, points_near, 0.1f))
     {
       float pd2 = pabcd(0) * point_world.x + pabcd(1) * point_world.y + pabcd(2) * point_world.z + pabcd(3);
       float score = 1 - 0.9 * fabs(pd2) / sqrt(p_body.norm());

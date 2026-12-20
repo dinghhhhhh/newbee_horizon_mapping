@@ -5,7 +5,7 @@
 
 #include <omp.h>
 
-#include "imu_processing.hpp"
+#include "imu_process.hpp"
 
 namespace {
 bool timeList(PointType &x, PointType &y)
@@ -168,7 +168,7 @@ void ImuProcess::undistortPcl(const MeasureGroup &meas, esekfom::Esekf<StateIkfo
   /*** Initialize IMU pose ***/
   StateIkfom imu_state = kf_state.getX();
   imu_pose_.clear();
-  imu_pose_.push_back(setPose6d(0.0, acc_s_last_, angvel_last_, imu_state.vel_, imu_state.pos_, imu_state.rot_.toRotationMatrix()));
+  imu_pose_.push_back(set_pose6d(0.0, acc_s_last_, angvel_last_, imu_state.vel_, imu_state.pos_, imu_state.rot_.toRotationMatrix()));
 
   /*** forward propagation at each imu point ***/
   V3D angvel_avr, acc_avr, acc_imu, vel_imu, pos_imu;
@@ -226,7 +226,7 @@ void ImuProcess::undistortPcl(const MeasureGroup &meas, esekfom::Esekf<StateIkfo
       acc_s_last_[i] += imu_state.grav_[i];
     }
     double &&offs_t = tail_stamp - pcl_beg_time;
-    imu_pose_.push_back(setPose6d(offs_t, acc_s_last_, angvel_last_, imu_state.vel_, imu_state.pos_, imu_state.rot_.toRotationMatrix()));
+    imu_pose_.push_back(set_pose6d(offs_t, acc_s_last_, angvel_last_, imu_state.vel_, imu_state.pos_, imu_state.rot_.toRotationMatrix()));
   }
 
   /*** calculated the pos and attitude prediction at the frame-end ***/
@@ -259,7 +259,7 @@ void ImuProcess::undistortPcl(const MeasureGroup &meas, esekfom::Esekf<StateIkfo
       // 点在时刻 i 的雷达系，先到 IMU 系，再乘当时的姿态得到世界系，
       // 减去帧末 IMU 位置后转回帧末姿态，最后变回雷达系。
       // T_ei 是时刻 i 的 IMU 位置相对帧末位置，在世界系下。
-      M3D R_i(R_imu * exp(angvel_avr, dt));
+      M3D R_i(R_imu * exp_so3(angvel_avr, dt));
       
       V3D P_i(it_pcl->x, it_pcl->y, it_pcl->z);
       V3D T_ei(pos_imu + vel_imu * dt + 0.5 * acc_imu * dt * dt - imu_state.pos_);

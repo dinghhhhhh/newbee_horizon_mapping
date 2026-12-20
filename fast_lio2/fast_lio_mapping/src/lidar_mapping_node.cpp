@@ -155,7 +155,7 @@ void LidarMappingNode::publishOdometry()
 {
   odom_aft_mapped_.header.frame_id = "camera_init";
   odom_aft_mapped_.child_frame_id = "body";
-  odom_aft_mapped_.header.stamp = getRosTime(mapping_->lidarEndTime());
+  odom_aft_mapped_.header.stamp = stamp_to_ros_time(mapping_->lidarEndTime());
   setPosestamp(odom_aft_mapped_.pose);
   pub_odom_aft_mapped_->publish(odom_aft_mapped_);
   auto covariance = mapping_->covariance();
@@ -187,7 +187,7 @@ void LidarMappingNode::publishOdometry()
 void LidarMappingNode::publishPath()
 {
   setPosestamp(msg_body_pose_);
-  msg_body_pose_.header.stamp = getRosTime(mapping_->lidarEndTime());
+  msg_body_pose_.header.stamp = stamp_to_ros_time(mapping_->lidarEndTime());
   msg_body_pose_.header.frame_id = "camera_init";
   path_step_++;
   if (path_step_ % 10 == 0)
@@ -220,7 +220,7 @@ void LidarMappingNode::publishCloud(const rclcpp::Publisher<sensor_msgs::msg::Po
 {
   sensor_msgs::msg::PointCloud2 msg;
   pcl::toROSMsg(*cloud, msg);
-  msg.header.stamp = getRosTime(mapping_->lidarEndTime());
+  msg.header.stamp = stamp_to_ros_time(mapping_->lidarEndTime());
   msg.header.frame_id = frame_id;
   publisher->publish(msg);
 }

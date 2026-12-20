@@ -1,5 +1,5 @@
-#ifndef IMU_PROCESSING_HPP
-#define IMU_PROCESSING_HPP
+#ifndef IMU_PROCESS_HPP
+#define IMU_PROCESS_HPP
 
 #include <deque>
 #include <fstream>

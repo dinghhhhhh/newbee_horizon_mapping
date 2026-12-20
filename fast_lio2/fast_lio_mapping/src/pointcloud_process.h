@@ -86,13 +86,13 @@ POINT_CLOUD_REGISTER_POINT_STRUCT(livox_ros::PointXyzrtlt,
 
 // pl_surf_ 是最终交给里程计的点。盲区 blind_ 以内的点丢掉。
 // point_filter_num_ 是抽点间隔，不是体素大小。
-class PointCloudPreprocess
+class PointcloudProcess
 {
   public:
 //   EIGEN_MAKE_ALIGNED_OPERATOR_NEW
 
-  PointCloudPreprocess();
-  ~PointCloudPreprocess();
+  PointcloudProcess();
+  ~PointcloudProcess();
   
   void process(const sensor_msgs::msg::PointCloud2::UniquePtr &msg, PointCloudXYZI::Ptr &pcl_out);
   void set(bool feature_enable, double bld, int pfilt_num);

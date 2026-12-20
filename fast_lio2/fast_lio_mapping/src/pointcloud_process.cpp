@@ -2,12 +2,12 @@
 
 #include <pcl/common/common.h>
 
-#include "pointcloud_preprocess.h"
+#include "pointcloud_process.h"
 
 #define RETURN0 0x00
 #define RETURN0AND1 0x10
 
-PointCloudPreprocess::PointCloudPreprocess() : feature_enabled_(0), blind_(0.01), point_filter_num_(1)
+PointcloudProcess::PointcloudProcess() : feature_enabled_(0), blind_(0.01), point_filter_num_(1)
 {
   inf_bound_ = 10;
   n_scans_ = 6;
@@ -31,11 +31,11 @@ PointCloudPreprocess::PointCloudPreprocess() : feature_enabled_(0), blind_(0.01)
   smallp_intersect_ = cos(smallp_intersect_ / 180 * M_PI);
 }
 
-PointCloudPreprocess::~PointCloudPreprocess()
+PointcloudProcess::~PointcloudProcess()
 {
 }
 
-void PointCloudPreprocess::set(bool feature_enable, double bld, int pfilt_num)
+void PointcloudProcess::set(bool feature_enable, double bld, int pfilt_num)
 {
   feature_enabled_ = feature_enable;
   blind_ = bld;
@@ -43,7 +43,7 @@ void PointCloudPreprocess::set(bool feature_enable, double bld, int pfilt_num)
 }
 
 // MID-360 的 PointCloud2。timestamp 是绝对时间（纳秒），相对消息头换成毫秒后写入 curvature。
-void PointCloudPreprocess::process(const sensor_msgs::msg::PointCloud2::UniquePtr &msg, PointCloudXYZI::Ptr& pcl_out)
+void PointcloudProcess::process(const sensor_msgs::msg::PointCloud2::UniquePtr &msg, PointCloudXYZI::Ptr& pcl_out)
 {
   mid360Handler(msg);
   *pcl_out = pl_surf_;
@@ -51,7 +51,7 @@ void PointCloudPreprocess::process(const sensor_msgs::msg::PointCloud2::UniquePt
 
 // MID-360。tag 的高位用来丢掉噪点，只留 0x10 和 0x00。
 // feature_enabled_ 时按 line 分线再提特征；否则每隔 point_filter_num_ 个点留一个，并丢掉盲区内的点。
-void PointCloudPreprocess::mid360Handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg)
+void PointcloudProcess::mid360Handler(const sensor_msgs::msg::PointCloud2::UniquePtr &msg)
 {
   pl_surf_.clear();
   pl_corn_.clear();
@@ -157,7 +157,7 @@ void PointCloudPreprocess::mid360Handler(const sensor_msgs::msg::PointCloud2::Un
 
 // 沿一条扫描线看局部几何：一组点共线就标成平面，距离突变标成边缘。
 // 默认配置不调用这里。打开 feature_extract_enable 后，pl_surf_ 里只剩面点。
-void PointCloudPreprocess::giveFeature(pcl::PointCloud<PointType>& pl, vector<OrgType>& types)
+void PointcloudProcess::giveFeature(pcl::PointCloud<PointType>& pl, vector<OrgType>& types)
 {
   int plsize = pl.size();
   int plsize2;
@@ -473,7 +473,7 @@ void PointCloudPreprocess::giveFeature(pcl::PointCloud<PointType>& pl, vector<Or
   }
 }
 
-int PointCloudPreprocess::planeJudge(const PointCloudXYZI& pl, vector<OrgType>& types, uint i_cur, uint& i_nex,
+int PointcloudProcess::planeJudge(const PointCloudXYZI& pl, vector<OrgType>& types, uint i_cur, uint& i_nex,
                             Eigen::Vector3d& curr_direct)
 {
   double group_dis = dis_a_ * types[i_cur].range_ + dis_b_;
@@ -577,7 +577,7 @@ int PointCloudPreprocess::planeJudge(const PointCloudXYZI& pl, vector<OrgType>& 
   return 1;
 }
 
-bool PointCloudPreprocess::edgeJumpJudge(const PointCloudXYZI& pl, vector<OrgType>& types, uint i, Surround nor_dir)
+bool PointcloudProcess::edgeJumpJudge(const PointCloudXYZI& pl, vector<OrgType>& types, uint i, Surround nor_dir)
 {
   if (nor_dir == 0)
   {
