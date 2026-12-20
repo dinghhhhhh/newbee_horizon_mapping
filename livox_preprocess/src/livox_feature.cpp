@@ -1,22 +1,12 @@
-/* 
-This file is part of FAST-LIVO2: Fast, Direct LiDAR-Inertial-Visual Odometry.
+#include <livox_preprocess/livox_preprocessor.h>
 
-Developer: Chunran Zheng <zhengcr@connect.hku.hk>
+#include <cmath>
+#include <cstdio>
 
-For commercial use, please contact me at <zhengcr@connect.hku.hk> or
-Prof. Fu Zhang at <fuzhang@hku.hk>.
-
-This file is subject to the terms and conditions outlined in the 'LICENSE' file,
-which is included as part of this source code package.
-*/
-
-#include <livo_preprocess/mid360s_preprocessor.h>
-// 按扫描线提取面点和边缘。默认关闭，打开后只把面点交给后续。
-
-// 按扫描线提特征：先找平面段，再找跳变边缘。当前默认关闭，打开后 pl_surf_ 只保留面点。
-void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<ScanPointGeom> &types)
+// 按扫描线提特征：先找平面段，再找跳变边缘。打开后 pl_surf_ 只保留面点。
+void LivoxPreprocessor::giveFeature(PointCloudXYZI &pl, std::vector<ScanPointGeom> &types)
 {
-  int plsize = pl.size();
+  int plsize = static_cast<int>(pl.size());
   int plsize2;
   if (plsize == 0)
   {
@@ -24,13 +14,13 @@ void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<Sca
     return;
   }
   uint head = 0;
+  const double blind_th = blindThreshold();
 
-  while (types[head].range < blind_sqr_)
+  while (head < static_cast<uint>(plsize) && types[head].range < blind_th)
   {
     head++;
   }
 
-  // 先在扫描线上找平面段。
   plsize2 = (plsize > group_size_) ? (plsize - group_size_) : 0;
 
   Eigen::Vector3d curr_direct(Eigen::Vector3d::Zero());
@@ -42,12 +32,11 @@ void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<Sca
   int last_state = 0;
   int plane_type;
 
-  for (uint i = head; i < plsize2; i++)
+  for (uint i = head; i < static_cast<uint>(plsize2); i++)
   {
-    if (types[i].range < blind_sqr_) { continue; }
+    if (types[i].range < blind_th) { continue; }
 
     i2 = i;
-
     plane_type = planeJudge(pl, types, i, i_nex, curr_direct);
 
     if (plane_type == 1)
@@ -58,7 +47,6 @@ void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<Sca
         else { types[j].ftype = Poss_Plane; }
       }
 
-      // if(last_state==1 && fabs(last_direct.sum())>0.5)
       if (last_state == 1 && last_direct.norm() > 0.1)
       {
         double mod = last_direct.transpose() * curr_direct;
@@ -69,57 +57,11 @@ void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<Sca
       i = i_nex - 1;
       last_state = 1;
     }
-    else // 当前段不是平面
+    else
     {
       i = i_nex;
       last_state = 0;
     }
-    // else if(plane_type == 0)
-    // {
-    //   if(last_state == 1)
-    //   {
-    //     uint i_nex_tem;
-    //     uint j;
-    //     for(j=last_i+1; j<=last_i_nex; j++)
-    //     {
-    //       uint i_nex_tem2 = i_nex_tem;
-    //       Eigen::Vector3d curr_direct2;
-
-    //       uint ttem = plane_judge(pl, types, j, i_nex_tem, curr_direct2);
-
-    //       if(ttem != 1)
-    //       {
-    //         i_nex_tem = i_nex_tem2;
-    //         break;
-    //       }
-    //       curr_direct = curr_direct2;
-    //     }
-
-    //     if(j == last_i+1)
-    //     {
-    //       last_state = 0;
-    //     }
-    //     else
-    //     {
-    //       for(uint k=last_i_nex; k<=i_nex_tem; k++)
-    //       {
-    //         if(k != i_nex_tem)
-    //         {
-    //           types[k].ftype = Real_Plane;
-    //         }
-    //         else
-    //         {
-    //           types[k].ftype = Poss_Plane;
-    //         }
-    //       }
-    //       i = i_nex_tem-1;
-    //       i_nex = i_nex_tem;
-    //       i2 = j-1;
-    //       last_state = 1;
-    //     }
-
-    //   }
-    // }
 
     last_i = i2;
     last_i_nex = i_nex;
@@ -127,10 +69,9 @@ void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<Sca
   }
 
   plsize2 = plsize > 3 ? plsize - 3 : 0;
-  for (uint i = head + 3; i < plsize2; i++)
+  for (uint i = head + 3; i < static_cast<uint>(plsize2); i++)
   {
-    if (types[i].range < blind_sqr_ || types[i].ftype >= Real_Plane) { continue; }
-
+    if (types[i].range < blind_th || types[i].ftype >= Real_Plane) { continue; }
     if (types[i - 1].dista < 1e-16 || types[i].dista < 1e-16) { continue; }
 
     Eigen::Vector3d vec_a(pl[i].x, pl[i].y, pl[i].z);
@@ -141,7 +82,7 @@ void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<Sca
       int m = -1;
       if (j == 1) { m = 1; }
 
-      if (types[i + m].range < blind_sqr_)
+      if (types[i + m].range < blind_th)
       {
         if (types[i].range > inf_bound_) { types[i].edj[j] = Nr_inf; }
         else { types[i].edj[j] = Nr_blind; }
@@ -157,14 +98,16 @@ void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<Sca
     }
 
     types[i].intersect = vecs[Prev].dot(vecs[Next]) / vecs[Prev].norm() / vecs[Next].norm();
-    if (types[i].edj[Prev] == Nr_nor && types[i].edj[Next] == Nr_zero && types[i].dista > 0.0225 && types[i].dista > 4 * types[i - 1].dista)
+    if (types[i].edj[Prev] == Nr_nor && types[i].edj[Next] == Nr_zero && types[i].dista > 0.0225 &&
+        types[i].dista > 4 * types[i - 1].dista)
     {
       if (types[i].intersect > cos160_)
       {
         if (edgeJumpJudge(pl, types, i, Prev)) { types[i].ftype = Edge_Jump; }
       }
     }
-    else if (types[i].edj[Prev] == Nr_zero && types[i].edj[Next] == Nr_nor && types[i - 1].dista > 0.0225 && types[i - 1].dista > 4 * types[i].dista)
+    else if (types[i].edj[Prev] == Nr_zero && types[i].edj[Next] == Nr_nor && types[i - 1].dista > 0.0225 &&
+             types[i - 1].dista > 4 * types[i].dista)
     {
       if (types[i].intersect > cos160_)
       {
@@ -187,10 +130,9 @@ void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<Sca
 
   plsize2 = plsize - 1;
   double ratio;
-  for (uint i = head + 1; i < plsize2; i++)
+  for (uint i = head + 1; i < static_cast<uint>(plsize2); i++)
   {
-    if (types[i].range < blind_sqr_ || types[i - 1].range < blind_sqr_ || types[i + 1].range < blind_sqr_) { continue; }
-
+    if (types[i].range < blind_th || types[i - 1].range < blind_th || types[i + 1].range < blind_th) { continue; }
     if (types[i - 1].dista < 1e-8 || types[i].dista < 1e-8) { continue; }
 
     if (types[i].ftype == Nor)
@@ -208,11 +150,11 @@ void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<Sca
   }
 
   int last_surface = -1;
-  for (uint j = head; j < plsize; j++)
+  for (uint j = head; j < static_cast<uint>(plsize); j++)
   {
     if (types[j].ftype == Poss_Plane || types[j].ftype == Real_Plane)
     {
-      if (last_surface == -1) { last_surface = j; }
+      if (last_surface == -1) { last_surface = static_cast<int>(j); }
 
       if (j == uint(last_surface + point_filter_num_ - 1))
       {
@@ -220,9 +162,9 @@ void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<Sca
         ap.x = pl[j].x;
         ap.y = pl[j].y;
         ap.z = pl[j].z;
+        if (config_.copy_feature_intensity) ap.intensity = pl[j].intensity;
         ap.curvature = pl[j].curvature;
         pl_surf_.push_back(ap);
-
         last_surface = -1;
       }
     }
@@ -232,16 +174,18 @@ void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<Sca
       if (last_surface != -1)
       {
         PointType ap;
-        for (uint k = last_surface; k < j; k++)
+        for (uint k = static_cast<uint>(last_surface); k < j; k++)
         {
           ap.x += pl[k].x;
           ap.y += pl[k].y;
           ap.z += pl[k].z;
+          if (config_.copy_feature_intensity) ap.intensity += pl[k].intensity;
           ap.curvature += pl[k].curvature;
         }
         ap.x /= (j - last_surface);
         ap.y /= (j - last_surface);
         ap.z /= (j - last_surface);
+        if (config_.copy_feature_intensity) ap.intensity /= (j - last_surface);
         ap.curvature /= (j - last_surface);
         pl_surf_.push_back(ap);
       }
@@ -250,20 +194,21 @@ void Mid360sPreprocessor::giveFeature(pcl::PointCloud<PointType> &pl, vector<Sca
   }
 }
 
-// 从 i_cur 起取一组邻点，判断是否近似共线/共面。返回 1 表示平面，2 表示不是。
-int Mid360sPreprocessor::planeJudge(const PointCloudXYZI &pl, vector<ScanPointGeom> &types, uint i_cur, uint &i_nex, Eigen::Vector3d &curr_direct)
+// 从 i_cur 起取一组邻点，判断是否近似共线。返回 1 表示平面，2 表示不是。
+int LivoxPreprocessor::planeJudge(const PointCloudXYZI &pl, std::vector<ScanPointGeom> &types, uint i_cur, uint &i_nex,
+                                  Eigen::Vector3d &curr_direct)
 {
+  const double blind_th = blindThreshold();
   double group_dis = dis_a_ * types[i_cur].range + dis_b_;
   group_dis = group_dis * group_dis;
-  // i_nex = i_cur;
 
-  double two_dis;
-  vector<double> disarr;
+  double two_dis = 0;
+  std::vector<double> disarr;
   disarr.reserve(20);
 
   for (i_nex = i_cur; i_nex < i_cur + group_size_; i_nex++)
   {
-    if (types[i_nex].range < blind_sqr_)
+    if (i_nex >= types.size() || types[i_nex].range < blind_th)
     {
       curr_direct.setZero();
       return 2;
@@ -275,7 +220,7 @@ int Mid360sPreprocessor::planeJudge(const PointCloudXYZI &pl, vector<ScanPointGe
   {
     if ((i_cur >= pl.size()) || (i_nex >= pl.size())) break;
 
-    if (types[i_nex].range < blind_sqr_)
+    if (types[i_nex].range < blind_th)
     {
       curr_direct.setZero();
       return 2;
@@ -306,13 +251,13 @@ int Mid360sPreprocessor::planeJudge(const PointCloudXYZI &pl, vector<ScanPointGe
     if (lw > leng_wid) { leng_wid = lw; }
   }
 
-  if ((two_dis * two_dis / leng_wid) < p2l_ratio_)
+  if (leng_wid <= 0 || (two_dis * two_dis / leng_wid) < p2l_ratio_)
   {
     curr_direct.setZero();
     return 0;
   }
 
-  uint disarrsize = disarr.size();
+  uint disarrsize = static_cast<uint>(disarr.size());
   for (uint j = 0; j < disarrsize - 1; j++)
   {
     for (uint k = j + 1; k < disarrsize; k++)
@@ -347,15 +292,16 @@ int Mid360sPreprocessor::planeJudge(const PointCloudXYZI &pl, vector<ScanPointGe
 }
 
 // 跳变边缘两侧间距不能差太多，否则当作遮挡或飞点丢掉。
-bool Mid360sPreprocessor::edgeJumpJudge(const PointCloudXYZI &pl, vector<ScanPointGeom> &types, uint i, Surround nor_dir)
+bool LivoxPreprocessor::edgeJumpJudge(const PointCloudXYZI &pl, std::vector<ScanPointGeom> &types, uint i, Surround nor_dir)
 {
+  const double blind_th = blindThreshold();
   if (nor_dir == 0)
   {
-    if (types[i - 1].range < blind_sqr_ || types[i - 2].range < blind_sqr_) { return false; }
+    if (types[i - 1].range < blind_th || types[i - 2].range < blind_th) { return false; }
   }
   else if (nor_dir == 1)
   {
-    if (types[i + 1].range < blind_sqr_ || types[i + 2].range < blind_sqr_) { return false; }
+    if (types[i + 1].range < blind_th || types[i + 2].range < blind_th) { return false; }
   }
   double d1 = types[i + nor_dir - 1].dista;
   double d2 = types[i + 3 * nor_dir - 2].dista;
@@ -368,11 +314,11 @@ bool Mid360sPreprocessor::edgeJumpJudge(const PointCloudXYZI &pl, vector<ScanPoi
     d2 = d;
   }
 
-  d1 = sqrt(d1);
-  d2 = sqrt(d2);
+  // 两边原实现都会再开一次方：LIVO 的 dista 是平方，开方后是线性距离；
+  // LIO 的 dista 已是线性距离，再开方是原代码行为，这里保持不变。
+  d1 = std::sqrt(d1);
+  d2 = std::sqrt(d2);
 
   if (d1 > edge_a_ * d2 || (d1 - d2) > edge_b_) { return false; }
-
   return true;
 }
-
