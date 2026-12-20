@@ -1,0 +1,56 @@
+# FAST-LIVO2 各功能包共用的编译选项。
+# ROOT_DIR 指向 fast_livo2 工程根目录，日志相对这里。
+
+if(NOT "$ENV{ROS_DISTRO}" STREQUAL "jazzy")
+  message(FATAL_ERROR "FAST-LIVO2 only supports ROS 2 Jazzy, current ROS_DISTRO is '$ENV{ROS_DISTRO}'")
+endif()
+
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+get_filename_component(FAST_LIVO2_ROOT "${CMAKE_CURRENT_SOURCE_DIR}/.." ABSOLUTE)
+set(LIVO_ROOT_DIR "${FAST_LIVO2_ROOT}/")
+
+if(CMAKE_SYSTEM_PROCESSOR MATCHES "^(arm|aarch64|ARM|AARCH64)")
+  if(CMAKE_SYSTEM_PROCESSOR MATCHES "aarch64")
+    set(LIVO_ARCH_FLAGS -O3 -mcpu=native -mtune=native -ffast-math)
+  else()
+    set(LIVO_ARCH_FLAGS -O3 -mcpu=native -mtune=native -mfpu=neon -ffast-math)
+  endif()
+  add_definitions(-DARM_ARCH)
+else()
+  set(LIVO_ARCH_FLAGS -O3 -march=native -mtune=native -funroll-loops)
+  add_definitions(-DX86_ARCH)
+endif()
+
+include(ProcessorCount)
+ProcessorCount(LIVO_CPU_COUNT)
+if(LIVO_CPU_COUNT GREATER 4)
+  set(LIVO_MP_PROC_NUM 4)
+  add_definitions(-DMP_EN -DMP_PROC_NUM=4)
+elseif(LIVO_CPU_COUNT GREATER 1)
+  set(LIVO_MP_PROC_NUM ${LIVO_CPU_COUNT})
+  add_definitions(-DMP_EN -DMP_PROC_NUM=${LIVO_CPU_COUNT})
+else()
+  set(LIVO_MP_PROC_NUM 1)
+  add_definitions(-DMP_PROC_NUM=1)
+endif()
+
+find_package(OpenMP QUIET)
+
+function(livo_apply_target_options target)
+  target_compile_definitions(${target} PRIVATE ROOT_DIR="${LIVO_ROOT_DIR}")
+  target_compile_options(${target} PRIVATE -pthread -fexceptions)
+  if(CMAKE_BUILD_TYPE STREQUAL "Release" OR NOT CMAKE_BUILD_TYPE)
+    target_compile_options(${target} PRIVATE ${LIVO_ARCH_FLAGS})
+  endif()
+  if(OpenMP_CXX_FOUND)
+    target_link_libraries(${target} OpenMP::OpenMP_CXX)
+  endif()
+endfunction()

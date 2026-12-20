@@ -1,0 +1,42 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>fast_livo</name>
+  <version>0.0.0</version>
+
+  <description>
+    FAST-LIVO2: Fast, Direct LiDAR-Inertial-Visual Odometry
+  </description>
+
+  <maintainer email="zhengcr@connect.hku.hk">Chunran Zheng</maintainer>
+  <license>GPLv2</license>
+  <author email="zhengcr@connect.hku.hk">Chunran Zheng</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>livo_common</depend>
+  <depend>livo_preprocess</depend>
+  <depend>livo_imu</depend>
+  <depend>livo_voxel_map</depend>
+  <depend>livo_vio</depend>
+  <depend>rclcpp</depend>
+  <depend>geometry_msgs</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>visualization_msgs</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>pcl_ros</depend>
+  <depend>pcl_conversions</depend>
+  <depend>vikit_common</depend>
+  <depend>utils</depend>
+  <depend>cv_bridge</depend>
+  <depend>image_transport</depend>
+
+  <exec_depend>rviz2</exec_depend>
+  <exec_depend>launch_ros</exec_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>livo_imu</name>
+  <version>0.0.0</version>
+  <description>IMU initialization, propagation, and motion undistortion for FAST-LIVO2.</description>
+  <maintainer email="zhengcr@connect.hku.hk">Chunran Zheng</maintainer>
+  <license>GPLv2</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>livo_common</depend>
+  <depend>nav_msgs</depend>
+  <depend>sensor_msgs</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

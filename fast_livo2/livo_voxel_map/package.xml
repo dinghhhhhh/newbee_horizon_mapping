@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>livo_voxel_map</name>
+  <version>0.0.0</version>
+  <description>Voxel plane map and LiDAR iterative update for FAST-LIVO2.</description>
+  <maintainer email="zhengcr@connect.hku.hk">Chunran Zheng</maintainer>
+  <license>GPLv2</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>livo_common</depend>
+  <depend>rclcpp</depend>
+  <depend>visualization_msgs</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

@@ -1,0 +1,18 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>livo_common</name>
+  <version>0.0.0</version>
+  <description>Shared FAST-LIVO2 types: filter state, measurements, and map points.</description>
+  <maintainer email="zhengcr@connect.hku.hk">Chunran Zheng</maintainer>
+  <license>GPLv2</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>utils</depend>
+  <depend>vikit_common</depend>
+  <depend>rclcpp</depend>
+  <depend>sensor_msgs</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>

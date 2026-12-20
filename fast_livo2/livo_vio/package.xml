@@ -1,0 +1,17 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>livo_vio</name>
+  <version>0.0.0</version>
+  <description>Direct sparse visual frontend for FAST-LIVO2.</description>
+  <maintainer email="zhengcr@connect.hku.hk">Chunran Zheng</maintainer>
+  <license>GPLv2</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>livo_common</depend>
+  <depend>livo_voxel_map</depend>
+  <depend>vikit_common</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
