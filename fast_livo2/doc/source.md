@@ -16,7 +16,7 @@
 | 包 | 角色 | 依赖 |
 | --- | --- | --- |
 | `livo_common` | `FilterState`、测量包、`CovariancePoint`、日志宏 | `utils`、`vikit_common` |
-| `livo_preprocess` | Mid-360S `PointCloud2` 解析与特征提取 | `livo_common` |
+| `livo_preprocess` | Mid-360S 预处理入口，实现在 `livox_preprocess` | `livox_preprocess` |
 | `livo_imu` | IMU 初始化、预测、去畸变 | `livo_common` |
 | `livo_voxel_map` | 体素八叉树、平面拟合、LIO 更新 | `livo_common` |
 | `livo_vio` | 直接法视觉前端 | `livo_common`、`livo_voxel_map`、`vikit_common` |
@@ -34,9 +34,7 @@ fast_livo2/
     covariance_point.h      带协方差的地图点
     ros_compat.h            日志宏
   livo_preprocess/
-    include/livo_preprocess/mid360s_preprocessor.h
-    src/mid360s_preprocessor.cpp
-    src/mid360s_feature.cpp
+    include/livo_preprocess/mid360s_preprocessor.h   转调 livox_preprocess
   livo_imu/
     include/livo_imu/imu_propagator.h
     src/imu_propagator.cpp

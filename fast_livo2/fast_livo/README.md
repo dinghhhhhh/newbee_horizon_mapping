@@ -10,7 +10,7 @@ FAST-LIVO2 的 ROS 2 节点包。可执行文件是 `fast_livo_mapping`，节点
 
 | 模块 | 包 |
 | --- | --- |
-| 点云解析 | `livo_preprocess` |
+| 点云解析 | `livo_preprocess`（实现位于工作空间 `livox_preprocess`） |
 | IMU 预测与去畸变 | `livo_imu` |
 | 体素地图与 LIO 更新 | `livo_voxel_map` |
 | 直接法视觉更新 | `livo_vio` |

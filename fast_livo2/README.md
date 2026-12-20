@@ -24,7 +24,7 @@ FAST-LIVO2（Fast, Direct LiDAR-Inertial-Visual Odometry）是香港大学 MaRS 
 | 包 | 角色 | 说明 |
 | --- | --- | --- |
 | `livo_common` | 滤波状态、测量包、带协方差的地图点 | [livo_common/README.md](livo_common/README.md) |
-| `livo_preprocess` | Mid-360S `PointCloud2` 解析 | [livo_preprocess/README.md](livo_preprocess/README.md) |
+| `livo_preprocess` | Mid-360S 预处理入口，实现在工作空间的 `livox_preprocess` | [livo_preprocess/README.md](livo_preprocess/README.md) |
 | `livo_imu` | IMU 初始化、预测、去畸变 | [livo_imu/README.md](livo_imu/README.md) |
 | `livo_voxel_map` | 体素平面地图与 LIO 更新 | [livo_voxel_map/README.md](livo_voxel_map/README.md) |
 | `livo_vio` | 直接法视觉前端 | [livo_vio/README.md](livo_vio/README.md) |
@@ -173,7 +173,7 @@ IMU 和雷达必须时间同步。图像时间会加上 `time_offset.img_time_of
 - `preprocess.blind`：盲区半径（米），`mid360s.yaml` 为 0.5
 - `preprocess.point_filter_num`：抽点间隔，默认配置是 1（不抽）
 - `preprocess.filter_size_surf`：LIO 降采样体素，默认 0.1 m
-- `preprocess.scan_line`：线数，Mid-360S 为 4
+- `preprocess.scan_line`：激光通道数，Mid-360S 为 4
 
 **IMU**
 

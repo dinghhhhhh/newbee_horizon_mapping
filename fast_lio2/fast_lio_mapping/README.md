@@ -43,8 +43,7 @@ fast_lio/
   src/lidar_mapping_node.cpp       参数、话题、TF、服务和 main
   src/imu_process.hpp   IMU 处理接口
   src/imu_process.cpp   初始化、预测、运动去畸变
-  src/pointcloud_process.h    MID-360 点类型和点时间
-  src/pointcloud_process.cpp  MID-360 的 PointCloud2 解析
+  点云预处理改由工作空间里的 livox_preprocess 完成
   src/use_ikfom.hpp        状态、输入、过程噪声和 getF、dfDx、dfDw
   src/common_define.h      一帧测量、平面拟合、Pose6D 打包
   src/so3_math.h           旋转矩阵的 exp / log，去畸变用

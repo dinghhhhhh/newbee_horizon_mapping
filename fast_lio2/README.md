@@ -14,7 +14,7 @@ FAST-LIO（Fast LiDAR-Inertial Odometry）是香港大学 MaRS 实验室的激�
 | `ikd_tree` | 增量 k-d 树 | [ikd_tree/README.md](ikd_tree/README.md) |
 | `manifold_toolkit` | 流形类型和复合流形，头文件库 | [manifold_toolkit/README.md](manifold_toolkit/README.md) |
 | `ikfom` | 流形上的迭代卡尔曼滤波，头文件库，依赖 `manifold_toolkit` | [ikfom/README.md](ikfom/README.md) |
-| `fast_lio` | 里程计节点，依赖 `ikd_tree` 和 `ikfom` | [fast_lio/README.md](fast_lio/README.md) |
+| `fast_lio` | 里程计节点，依赖 `ikd_tree`、`ikfom`，以及工作空间里的 `livox_preprocess`、`lidar_undistort` | [fast_lio/README.md](fast_lio/README.md) |
 
 可执行文件是 `fastlio_mapping`。平时用 `fast_lio/launch/mapping.launch.py`，需要 gdb 时用 `fast_lio/launch/gdb_debug.launch.py`。配置是 `fast_lio/config/mid360.yaml`。节点内部的数据流、源码文件和状态定义见 [fast_lio/README.md](fast_lio/README.md)。
 
@@ -105,7 +105,7 @@ ros2 launch livox_ros_driver2 rviz_MID360_launch.py
 ros2 launch fast_lio mapping.launch.py
 ```
 
-`fast_lio/config/mid360.yaml` 订阅 `/lidar_0/pointcloud` 和 `/lidar_0/imu`。代码在没有这份 yaml 时的缺省话题是 `/livox/lidar` 和 `/livox/imu`。盲区 0.5 m，视场角参数是 360°（当前匹配和滑窗都不用这个角，见第 8 节），最远距离 100 m，外参平移 `[-0.011, -0.02329, 0.04412]`，在线估计外参打开。线数 `scan_line` 是 4。驱动的 `xfer_format` 需要是 `0`，这样点云才是带 `timestamp` 的 `PointCloud2`。改帧率时，改驱动里的 `publish_freq` 后重新编译驱动。驱动若仍发布 `/livox/lidar`、`/livox/imu`，改 yaml 里的话题，或在 launch 里做重映射。
+`fast_lio/config/mid360.yaml` 订阅 `/lidar_0/pointcloud` 和 `/lidar_0/imu`。代码在没有这份 yaml 时的缺省话题是 `/livox/lidar` 和 `/livox/imu`。盲区 0.5 m，视场角参数是 360°（当前匹配和滑窗都不用这个角，见第 8 节），最远距离 100 m，外参平移 `[-0.011, -0.02329, 0.04412]`，在线估计外参打开。激光通道数 `scan_line` 是 4。驱动的 `xfer_format` 需要是 `0`，这样点云才是带 `timestamp` 的 `PointCloud2`。改帧率时，改驱动里的 `publish_freq` 后重新编译驱动。驱动若仍发布 `/livox/lidar`、`/livox/imu`，改 yaml 里的话题，或在 launch 里做重映射。
 
 外接 IMU 时，改 `common.lid_topic`、`common.imu_topic`，并填入实测外参。
 
@@ -163,7 +163,7 @@ pcl_viewer test.pcd
 **预处理**（`preprocess.*`）
 
 - `blind`：盲区半径（米），更近的点丢弃。`mid360.yaml` 默认 0.5
-- `scan_line`：线数，`mid360.yaml` 默认 4
+- `scan_line`：激光通道数，Mid-360 为 4。`mid360.yaml` 默认 4
 
 **建图**（`mapping.*`）
 

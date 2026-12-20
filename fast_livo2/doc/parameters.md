@@ -42,7 +42,7 @@
 | `blind` | 0.01 | 0.5 | 盲区半径，米 |
 | `point_filter_num` | 3 | 1 | 抽点间隔。1 表示不抽 |
 | `filter_size_surf` | 0.5 | 0.1 | LIO 降采样体素，米 |
-| `scan_line` | 4 | 4 | 使用的线数 |
+| `scan_line` | 4 | 4 | 激光通道数。Mid-360S 为 4，驱动把 `line` 写成 0–3 |
 | `feature_extract_enabled` | false | （未写） | 打开后按扫描线提取面点。当前默认关闭 |
 
 ## imu
