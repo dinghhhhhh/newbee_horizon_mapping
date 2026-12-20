@@ -1,0 +1,15 @@
+<?xml version="1.0"?>
+<package format="3">
+  <name>lidar_undistort</name>
+  <version>0.0.0</version>
+  <description>Motion undistortion of a lidar scan from a Pose6D trajectory.</description>
+  <maintainer email="dev@example.com">newbee</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+  <depend>utils</depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
