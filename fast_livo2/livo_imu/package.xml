@@ -8,6 +8,7 @@
 
   <buildtool_depend>ament_cmake</buildtool_depend>
   <depend>livo_common</depend>
+  <depend>lidar_undistort</depend>
   <depend>nav_msgs</depend>
   <depend>sensor_msgs</depend>
 

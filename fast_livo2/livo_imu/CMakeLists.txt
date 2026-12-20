@@ -5,6 +5,7 @@ include(${CMAKE_CURRENT_SOURCE_DIR}/../cmake/livo_build.cmake)
 
 find_package(ament_cmake REQUIRED)
 find_package(livo_common REQUIRED)
+find_package(lidar_undistort REQUIRED)
 find_package(nav_msgs REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(PCL REQUIRED)
@@ -15,8 +16,8 @@ target_include_directories(${PROJECT_NAME} PUBLIC
   $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
   $<INSTALL_INTERFACE:include>
 )
-ament_target_dependencies(${PROJECT_NAME} livo_common nav_msgs sensor_msgs)
-target_link_libraries(${PROJECT_NAME} ${PCL_LIBRARIES})
+ament_target_dependencies(${PROJECT_NAME} livo_common lidar_undistort nav_msgs sensor_msgs)
+target_link_libraries(${PROJECT_NAME} ${PCL_LIBRARIES} lidar_undistort::lidar_undistort)
 livo_apply_target_options(${PROJECT_NAME})
 
 install(DIRECTORY include/ DESTINATION include)
@@ -29,6 +30,6 @@ install(TARGETS ${PROJECT_NAME}
 
 ament_export_targets(${PROJECT_NAME}_targets HAS_LIBRARY_TARGET)
 ament_export_include_directories(include)
-ament_export_dependencies(livo_common nav_msgs sensor_msgs)
+ament_export_dependencies(livo_common lidar_undistort nav_msgs sensor_msgs)
 
 ament_package()

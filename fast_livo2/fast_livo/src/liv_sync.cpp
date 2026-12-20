@@ -42,7 +42,7 @@ void LivMappingNode::lidarPclCbk(const sensor_msgs::msg::PointCloud2::ConstShare
   }
   // ROS_INFO("get point cloud at time: %.6f", stampToSec(msg->header.stamp));
   PointCloudXYZI::Ptr ptr(new PointCloudXYZI());
-  pre_->process(msg, ptr);
+  pre_->process(*msg, ptr);
 
   if (!ptr || ptr->empty()) {
     ROS_ERROR("Received an empty point cloud");

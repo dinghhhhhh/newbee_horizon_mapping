@@ -2,14 +2,12 @@
 <package format="3">
   <name>livo_preprocess</name>
   <version>0.0.0</version>
-  <description>Livox Mid-360S PointCloud2 preprocessing for FAST-LIVO2.</description>
+  <description>FAST-LIVO2 wrapper around the shared livox_preprocess package.</description>
   <maintainer email="zhengcr@connect.hku.hk">Chunran Zheng</maintainer>
   <license>GPLv2</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
-  <depend>livo_common</depend>
-  <depend>pcl_conversions</depend>
-  <depend>sensor_msgs</depend>
+  <depend>livox_preprocess</depend>
 
   <export>
     <build_type>ament_cmake</build_type>

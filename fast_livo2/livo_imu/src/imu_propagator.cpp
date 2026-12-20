@@ -11,6 +11,7 @@ which is included as part of this source code package.
 */
 
 #include <livo_imu/imu_propagator.h>
+#include <lidar_undistort/lidar_undistort.h>
 
 // 静止初始化：假定开头机体不动。加速度均值的反方向是重力，模长用来做单位换算。
 // 陀螺零偏这里写成 0，留给后续滤波估计。姿态保持单位阵，重力对齐在 LivMappingNode 里另做。
@@ -479,51 +480,12 @@ void ImuPropagator::undistortPcl(ScanMeasurement &lidar_meas, FilterState &state
   //          <<"lidar_meas.size: "<<lidar_meas.lidar->points.size()<<endl;
   if (pcl_wait_proc_.points.size() < 1) return;
 
-  // 从帧末往回走。点在时刻 i 的雷达系，先到 IMU 系，乘当时姿态到世界系，
-  // 再减帧末 IMU 位置、转回帧末姿态，最后变回雷达系。VIO 段跳过这一步。
+  // 按 Pose6D 轨迹把点补偿到帧末雷达系。FAST-LIVO 把间隔角速度、加速度写在区间起点。
+  // VIO 段跳过这一步。
   if (lidar_meas.lio_vio_flg == LIO)
   {
-    auto it_pcl = pcl_wait_proc_.points.end() - 1;
-    M3D ext_r_ri(lid_rot_to_imu_.transpose() * state_inout.rot_end.transpose());
-    V3D exr_r_ext_t(lid_rot_to_imu_.transpose() * lid_offset_to_imu_);
-    for (auto it_kp = imu_pose_.end() - 1; it_kp != imu_pose_.begin(); it_kp--)
-    {
-      auto head = it_kp - 1;
-      auto tail = it_kp;
-      r_imu << MAT_FROM_ARRAY(head->rot);
-      acc_imu << VEC_FROM_ARRAY(head->acc);
-      // cout<<"head imu acc: "<<acc_imu.transpose()<<endl;
-      vel_imu << VEC_FROM_ARRAY(head->vel);
-      pos_imu << VEC_FROM_ARRAY(head->pos);
-      angvel_avr << VEC_FROM_ARRAY(head->gyr);
-
-      // printf("head->offset_time: %lf \n", head->offset_time);
-      // printf("it_pcl->curvature: %lf pt dt: %lf \n", it_pcl->curvature,
-      // it_pcl->curvature / double(1000) - head->offset_time);
-
-      for (; it_pcl->curvature / double(1000) > head->offset_time; it_pcl--)
-      {
-        dt = it_pcl->curvature / double(1000) - head->offset_time;
-
-        // 把该时刻的点变到传播结束时刻的雷达系。
-        M3D r_i(r_imu * exp_so3(angvel_avr, dt));
-        V3D t_ei(pos_imu + vel_imu * dt + 0.5 * acc_imu * dt * dt - state_inout.pos_end);
-
-        V3D p_i(it_pcl->x, it_pcl->y, it_pcl->z);
-        // V3D p_compensate = Lid_rot_to_IMU.transpose() *
-        // (state_inout.rot_end.transpose() * (r_i * (Lid_rot_to_IMU * p_i +
-        // Lid_offset_to_IMU) + t_ei) - Lid_offset_to_IMU);
-        // ext_r_ri = R_L^I^T R_end^T，exr_r_ext_t = R_L^I^T t_L^I，预先乘好以免每个点重复算。
-        V3D p_compensate = (ext_r_ri * (r_i * (lid_rot_to_imu_ * p_i + lid_offset_to_imu_) + t_ei) - exr_r_ext_t);
-
-        // 写回去畸变后的坐标。
-        it_pcl->x = p_compensate(0);
-        it_pcl->y = p_compensate(1);
-        it_pcl->z = p_compensate(2);
-
-        if (it_pcl == pcl_wait_proc_.points.begin()) break;
-      }
-    }
+    undistortToScanEnd(pcl_wait_proc_, imu_pose_, lid_rot_to_imu_, lid_offset_to_imu_, state_inout.rot_end, state_inout.pos_end,
+                       ImuRateSource::IntervalHead);
     pcl_out = pcl_wait_proc_;
     pcl_wait_proc_.clear();
     imu_pose_.clear();

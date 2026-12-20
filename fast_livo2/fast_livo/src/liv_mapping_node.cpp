@@ -147,7 +147,7 @@ void LivMappingNode::readParameters()
 
   pre_->blind_ = declare_and_get_double(*node_, "preprocess.blind", 0.01);
   filter_size_surf_min_ = declare_and_get_double(*node_, "preprocess.filter_size_surf", 0.5);
-  pre_->n_scans_ = declare_and_get_int(*node_, "preprocess.scan_line", 4);
+  pre_->setNScans(declare_and_get_int(*node_, "preprocess.scan_line", 4));
   pre_->point_filter_num_ = declare_and_get_int(*node_, "preprocess.point_filter_num", 3);
   pre_->feature_enabled_ = declare_and_get<bool>(*node_, "preprocess.feature_extract_enabled", false);
 
