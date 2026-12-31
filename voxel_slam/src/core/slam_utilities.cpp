@@ -1,5 +1,6 @@
 #include <fstream>
 #include <sstream>
+#include <vector>
 
 #include "slam_utilities.hpp"
 #include "voxel_slam.hpp"
@@ -161,6 +162,22 @@ void VoxelSlamEngine::loopUpdate()
   }
 
   pubPlFunc(pcl_path_, CloudId::CurrPath);
+
+  std::vector<ImuState> path_states;
+  path_states.reserve(scan_poses_->size() + buf_lba2loop_.size() + static_cast<size_t>(win_count_));
+  for (const ScanPosePtr & bl : *scan_poses_)
+  {
+    path_states.push_back(bl->x);
+  }
+  for (const ScanPosePtr & bl : buf_lba2loop_)
+  {
+    path_states.push_back(bl->x);
+  }
+  for (int i = 0; i < win_count_; i++)
+  {
+    path_states.push_back(x_buf_[i]);
+  }
+  resetPath(path_states);
 
   x_curr_.R = x_buf_[win_count_ - 1].R;
   x_curr_.p = x_buf_[win_count_ - 1].p;

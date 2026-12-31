@@ -369,5 +369,6 @@ void VoxelSlamEngine::systemReset(deque<ImuSamplePtr> & imus)
   win_count_ = 0;
   pcl_path_.clear();
   pubPlFunc(pcl_path_, CloudId::Cmap);
+  resetPath({});
   slamLogWarn("Reset");
 }

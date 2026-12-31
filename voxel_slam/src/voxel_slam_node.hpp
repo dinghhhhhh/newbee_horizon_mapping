@@ -8,6 +8,9 @@
 
 #include <memory>
 
+#include <diagnostic_msgs/msg/diagnostic_array.hpp>
+#include <nav_msgs/msg/odometry.hpp>
+#include <nav_msgs/msg/path.hpp>
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/imu.hpp>
 #include <sensor_msgs/msg/point_cloud2.hpp>
@@ -26,8 +29,13 @@ public:
   bool ok() const override;
   void logWarn(const std::string & msg) override;
   void publishTf(const Eigen::Matrix3d & rot, const Eigen::Vector3d & pos) override;
+  void publishTf(const Eigen::Matrix3d & rot, const Eigen::Vector3d & pos, double stamp_sec) override;
   void publishCloud(CloudId id, const pcl::PointCloud<PointType> & pl) override;
   void publishCloud(CloudId id, const pcl::PointCloud<pcl::PointXYZI> & pl) override;
+  void publishOdometry(const ImuState & state) override;
+  void appendPath(const ImuState & state) override;
+  void resetPath(const std::vector<ImuState> & states) override;
+  void publishStatus(SlamStatus status, const std::string & message, double stamp_sec) override;
 
   void publishCloudMsg(CloudId id, const sensor_msgs::msg::PointCloud2 & msg);
 
@@ -53,6 +61,10 @@ private:
   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pub_test_;
   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pub_curr_path_;
   rclcpp::Publisher<sensor_msgs::msg::PointCloud2>::SharedPtr pub_prev_path_;
+  rclcpp::Publisher<nav_msgs::msg::Odometry>::SharedPtr pub_odom_;
+  rclcpp::Publisher<nav_msgs::msg::Path>::SharedPtr pub_nav_path_;
+  rclcpp::Publisher<diagnostic_msgs::msg::DiagnosticArray>::SharedPtr pub_diag_;
+  nav_msgs::msg::Path nav_path_;
   rclcpp::Subscription<sensor_msgs::msg::Imu>::SharedPtr sub_imu_;
   rclcpp::Subscription<sensor_msgs::msg::PointCloud2>::SharedPtr sub_pcl_;
   rclcpp::TimerBase::SharedPtr finish_timer_;

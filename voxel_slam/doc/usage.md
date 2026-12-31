@@ -85,7 +85,10 @@ RViz 可直接看：
 
 - `/map_scan`：当前帧
 - `/map_cmap`：当前局部地图
-- `/map_path`：当前轨迹
+- `/map_path`：当前轨迹（PointCloud2）
+- `/voxel_slam/odometry`：`nav_msgs/Odometry`
+- `/voxel_slam/path`：`nav_msgs/Path`
+- `/diagnostics`：运行状态
 - TF `camera_init` → `aft_mapped`
 
 初始化阶段还会发 `/map_init`。加载历史地图或回环后，会发 `/map_pmap`、`/map_true`。

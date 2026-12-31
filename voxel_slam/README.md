@@ -26,7 +26,7 @@ voxel_slam/
 
 ## 依赖
 
-- ROS 2 Jazzy：`rclcpp`、`rclcpp_components`、`sensor_msgs`、`tf2_ros`、`pcl_conversions`
+- ROS 2 Jazzy：`rclcpp`、`rclcpp_components`、`sensor_msgs`、`geometry_msgs`、`nav_msgs`、`diagnostic_msgs`、`tf2_ros`、`pcl_conversions`
 - PCL、Eigen、GTSAM
 
 ## 编译与启动
@@ -70,7 +70,10 @@ ros2 param set /voxelslam finish true
 | 订阅 | `/livox/lidar` 或配置中的 `General.lid_topic` | `sensor_msgs/msg/PointCloud2`，需带 `timestamp` 字段 |
 | 订阅 | `/livox/imu` 或配置中的 `General.imu_topic` | IMU |
 | 发布 | `/map_scan`、`/map_cmap`、`/map_pmap`、`/map_init` | 当前扫描、当前地图、先前地图、初始化地图 |
-| 发布 | `/map_path`、`/map_true` | 当前轨迹与先前轨迹 |
+| 发布 | `/map_path`、`/map_true` | 当前轨迹与先前轨迹（PointCloud2，给 RViz） |
+| 发布 | `/voxel_slam/odometry` | `nav_msgs/msg/Odometry`，扫描结束时刻的位姿与体轴速度 |
+| 发布 | `/voxel_slam/path` | `nav_msgs/msg/Path`，当前会话轨迹 |
+| 发布 | `/diagnostics` | `diagnostic_msgs/msg/DiagnosticArray`，初始化 / 跟踪 / 退化 / 复位 / finish |
 | TF | `camera_init` → `aft_mapped` | 当前估计位姿 |
 | 参数 | `finish` | 置 true 后结束建图并做最终全局 BA |
 | component | `VoxelSlamNode` | 插件名，库 `libvoxel_slam_component.so` |

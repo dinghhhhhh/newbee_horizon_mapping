@@ -9,8 +9,10 @@
 #include <pcl/point_cloud.h>
 #include <pcl/point_types.h>
 
+#include "imu_state.hpp"
 #include "slam_runtime.hpp"
 #include "slam_sink.hpp"
+#include "slam_status.hpp"
 #include "voxel_slam.hpp"
 
 namespace
@@ -33,6 +35,26 @@ public:
   }
 
   void publishTf(const Eigen::Matrix3d &, const Eigen::Vector3d &) override
+  {
+  }
+
+  void publishTf(const Eigen::Matrix3d &, const Eigen::Vector3d &, double) override
+  {
+  }
+
+  void publishOdometry(const ImuState &) override
+  {
+  }
+
+  void appendPath(const ImuState &) override
+  {
+  }
+
+  void resetPath(const std::vector<ImuState> &) override
+  {
+  }
+
+  void publishStatus(SlamStatus, const std::string &, double) override
   {
   }
 

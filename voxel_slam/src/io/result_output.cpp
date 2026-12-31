@@ -7,7 +7,10 @@ using namespace std;
 /** @brief 发布 camera_init → aft_mapped 的当前估计位姿 */
 void VisualPublisher::pubOdomFunc(ImuState & xc)
 {
-  publishTf(xc.R, xc.p);
+  const double stamp = xc.t > 0.0 ? xc.t : nowSec();
+  publishTf(xc.R, xc.p, stamp);
+  publishOdometry(xc);
+  appendPath(xc);
 }
 
 void VisualPublisher::pubLocaltraj(PLV(3) & pwld,

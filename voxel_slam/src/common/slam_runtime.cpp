@@ -42,9 +42,46 @@ void slamLogWarn(const std::string & msg)
 
 void publishTf(const Eigen::Matrix3d & rot, const Eigen::Vector3d & pos)
 {
+  publishTf(rot, pos, nowSec());
+}
+
+void publishTf(const Eigen::Matrix3d & rot, const Eigen::Vector3d & pos, double stamp_sec)
+{
   if (g_slam_sink != nullptr)
   {
-    g_slam_sink->publishTf(rot, pos);
+    g_slam_sink->publishTf(rot, pos, stamp_sec);
+  }
+}
+
+void publishOdometry(const ImuState & state)
+{
+  if (g_slam_sink != nullptr)
+  {
+    g_slam_sink->publishOdometry(state);
+  }
+}
+
+void appendPath(const ImuState & state)
+{
+  if (g_slam_sink != nullptr)
+  {
+    g_slam_sink->appendPath(state);
+  }
+}
+
+void resetPath(const std::vector<ImuState> & states)
+{
+  if (g_slam_sink != nullptr)
+  {
+    g_slam_sink->resetPath(states);
+  }
+}
+
+void publishStatus(SlamStatus status, const std::string & message, double stamp_sec)
+{
+  if (g_slam_sink != nullptr)
+  {
+    g_slam_sink->publishStatus(status, message, stamp_sec);
   }
 }
 

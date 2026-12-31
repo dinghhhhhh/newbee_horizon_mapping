@@ -11,6 +11,7 @@
 #include "lidar_parser.hpp"
 #include "octree.hpp"
 #include "ros2.hpp"
+#include "ros_convert.hpp"
 #include "slam_runtime.hpp"
 #include "voxel_slam_node.hpp"
 
@@ -35,6 +36,10 @@ VoxelSlamNode::VoxelSlamNode(const rclcpp::NodeOptions & options)
   pub_test_ = create_publisher<sensor_msgs::msg::PointCloud2>("/map_test", 100);
   pub_curr_path_ = create_publisher<sensor_msgs::msg::PointCloud2>("/map_path", 100);
   pub_prev_path_ = create_publisher<sensor_msgs::msg::PointCloud2>("/map_true", 100);
+  pub_odom_ = create_publisher<nav_msgs::msg::Odometry>("/voxel_slam/odometry", 20);
+  pub_nav_path_ = create_publisher<nav_msgs::msg::Path>("/voxel_slam/path", 20);
+  pub_diag_ = create_publisher<diagnostic_msgs::msg::DiagnosticArray>("/diagnostics", 10);
+  nav_path_.header.frame_id = "camera_init";
 
   config_ = loadConfig();
   point_filter_num_ = config_.point_filter_num;
@@ -134,9 +139,14 @@ void VoxelSlamNode::publishCloudMsg(CloudId id, const sensor_msgs::msg::PointClo
 
 void VoxelSlamNode::publishTf(const Eigen::Matrix3d & rot, const Eigen::Vector3d & pos)
 {
+  publishTf(rot, pos, now().seconds());
+}
+
+void VoxelSlamNode::publishTf(const Eigen::Matrix3d & rot, const Eigen::Vector3d & pos, double stamp_sec)
+{
   Eigen::Quaterniond q_this(rot);
   geometry_msgs::msg::TransformStamped transform;
-  transform.header.stamp = now();
+  transform.header.stamp = rclcpp::Time(static_cast<int64_t>(stamp_sec * 1e9));
   transform.header.frame_id = "camera_init";
   transform.child_frame_id = "aft_mapped";
   transform.transform.translation.x = pos.x();
@@ -147,6 +157,28 @@ void VoxelSlamNode::publishTf(const Eigen::Matrix3d & rot, const Eigen::Vector3d
   transform.transform.rotation.y = q_this.y();
   transform.transform.rotation.z = q_this.z();
   tf_broadcaster_->sendTransform(transform);
+}
+
+void VoxelSlamNode::publishOdometry(const ImuState & state)
+{
+  pub_odom_->publish(toOdometry(state));
+}
+
+void VoxelSlamNode::appendPath(const ImuState & state)
+{
+  appendPathPose(nav_path_, state);
+  pub_nav_path_->publish(nav_path_);
+}
+
+void VoxelSlamNode::resetPath(const std::vector<ImuState> & states)
+{
+  nav_path_ = toPath(states);
+  pub_nav_path_->publish(nav_path_);
+}
+
+void VoxelSlamNode::publishStatus(SlamStatus status, const std::string & message, double stamp_sec)
+{
+  pub_diag_->publish(toDiagnostic(status, message, stamp_sec));
 }
 
 void VoxelSlamNode::logWarn(const std::string & msg)

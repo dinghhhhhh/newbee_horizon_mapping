@@ -40,6 +40,7 @@ void VoxelSlamEngine::thdOdometryLocalmapping()
 
     if (is_finish_.load())
     {
+      publishStatus(SlamStatus::Finishing, "finish requested", nowSec());
       break;
     }
 
@@ -105,6 +106,7 @@ void VoxelSlamEngine::thdOdometryLocalmapping()
 
     if (motion_init_flag)
     {
+      publishStatus(SlamStatus::Init, "initializing", odom_ekf_.pcl_end_time_);
       // 运动初始化：攒够帧后完成初始位姿估计
       int init = initialization(imus, hess, voxhess, pwld, pcl_curr);
 
@@ -150,6 +152,8 @@ void VoxelSlamEngine::thdOdometryLocalmapping()
       pwld.clear();
       pvecUpdate(pptr, x_curr_, pwld);
       visual_->pubLocaltraj(pwld, jour, x_curr_, session_names_.size() - 1, pcl_path_);
+      publishStatus(degrade_cnt > 0 ? SlamStatus::Degraded : SlamStatus::Tracking,
+                    degrade_cnt > 0 ? "lio degrade" : "tracking", x_curr_.t);
 
       t1 = nowSec();
 
@@ -182,6 +186,7 @@ void VoxelSlamEngine::thdOdometryLocalmapping()
       {
         degrade_cnt = 0;
         systemReset(imus);
+        publishStatus(SlamStatus::Reset, "degrade reset", x_curr_.t);
 
         last_pos = x_curr_.p;
         jour = 0;

@@ -7,13 +7,16 @@
 #define COMMON_SLAM_RUNTIME_HPP
 
 #include <string>
+#include <vector>
 
 #include <Eigen/Core>
 #include <pcl/point_cloud.h>
 #include <pcl/point_types.h>
 
+#include "imu_state.hpp"
 #include "point_types.hpp"
 #include "slam_sink.hpp"
+#include "slam_status.hpp"
 
 void setSlamSink(SlamSink * sink);
 SlamSink * slamSink();
@@ -22,8 +25,13 @@ double nowSec();
 bool slamOk();
 void slamLogWarn(const std::string & msg);
 void publishTf(const Eigen::Matrix3d & rot, const Eigen::Vector3d & pos);
+void publishTf(const Eigen::Matrix3d & rot, const Eigen::Vector3d & pos, double stamp_sec);
 void publishPointCloud(CloudId id, const pcl::PointCloud<PointType> & pl);
 void publishPointCloud(CloudId id, const pcl::PointCloud<pcl::PointXYZI> & pl);
+void publishOdometry(const ImuState & state);
+void appendPath(const ImuState & state);
+void resetPath(const std::vector<ImuState> & states);
+void publishStatus(SlamStatus status, const std::string & message, double stamp_sec);
 
 template<typename PointT>
 void pubPlFunc(pcl::PointCloud<PointT> & pl, CloudId id)

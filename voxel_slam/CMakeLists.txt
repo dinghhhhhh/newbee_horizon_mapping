@@ -19,6 +19,8 @@ find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(geometry_msgs REQUIRED)
+find_package(nav_msgs REQUIRED)
+find_package(diagnostic_msgs REQUIRED)
 find_package(tf2_ros REQUIRED)
 find_package(pcl_conversions REQUIRED)
 find_package(Eigen3 REQUIRED)
@@ -38,6 +40,7 @@ add_library(voxel_slam_component SHARED
   src/engine/voxel_slam_engine.cpp
   src/engine/gba_handshake.cpp
   src/io/lidar_parser.cpp
+  src/io/ros_convert.cpp
   src/core/slam_initialization.cpp
   src/core/slam_utilities.cpp
   src/core/voxel_slam_constructor.cpp
@@ -87,6 +90,8 @@ ament_target_dependencies(voxel_slam_component
   rclcpp_components
   sensor_msgs
   geometry_msgs
+  nav_msgs
+  diagnostic_msgs
   tf2_ros
   pcl_conversions
 )
@@ -140,6 +145,15 @@ if(BUILD_TESTING)
   )
   target_include_directories(test_gba_handshake PRIVATE src src/engine)
 
+  ament_add_gtest(test_ros_convert
+    test/test_ros_convert.cpp
+    src/io/ros_convert.cpp
+  )
+  target_include_directories(test_ros_convert PRIVATE
+    src src/common src/io ${PCL_INCLUDE_DIRS})
+  ament_target_dependencies(test_ros_convert
+    rclcpp nav_msgs geometry_msgs diagnostic_msgs)
+
   ament_add_gtest(test_engine_lifecycle test/test_engine_lifecycle.cpp)
   target_include_directories(test_engine_lifecycle PRIVATE
     src src/common src/core src/engine src/odometry src/voxel_map
@@ -147,7 +161,7 @@ if(BUILD_TESTING)
     ${PCL_INCLUDE_DIRS} ${GTSAM_INCLUDE_DIR})
   target_link_libraries(test_engine_lifecycle voxel_slam_component ${PCL_LIBRARIES} ${GTSAM_LIBRARY})
   ament_target_dependencies(test_engine_lifecycle
-    rclcpp rclcpp_components sensor_msgs geometry_msgs tf2_ros pcl_conversions)
+    rclcpp rclcpp_components sensor_msgs geometry_msgs nav_msgs diagnostic_msgs tf2_ros pcl_conversions)
 endif()
 
 ament_package()

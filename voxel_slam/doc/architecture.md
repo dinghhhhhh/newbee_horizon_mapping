@@ -119,9 +119,12 @@ ros2 component load /ComponentManager voxel_slam VoxelSlamNode --node-name voxel
 | 发布 | `/map_cmap` | 当前局部地图 |
 | 发布 | `/map_pmap` | 先前会话地图 |
 | 发布 | `/map_init` | 初始化窗口地图 |
-| 发布 | `/map_path` | 当前轨迹 |
+| 发布 | `/map_path` | 当前轨迹（PointCloud2） |
 | 发布 | `/map_true` | 先前会话轨迹 |
 | 发布 | `/map_test` | 调试通道，默认几乎不用 |
+| 发布 | `/voxel_slam/odometry` | `nav_msgs/msg/Odometry` |
+| 发布 | `/voxel_slam/path` | `nav_msgs/msg/Path` |
+| 发布 | `/diagnostics` | `diagnostic_msgs/msg/DiagnosticArray` |
 | TF | `camera_init` → `aft_mapped` | 当前估计位姿 |
 | 参数 | `finish` | `true` 后结束会话并做最终全局优化 |
 
