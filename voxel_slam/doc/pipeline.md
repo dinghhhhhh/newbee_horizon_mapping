@@ -35,7 +35,7 @@ flowchart TD
 
 1. `VoxelSlamNode` 声明并读取全部 ROS 参数，填入 `VoxelSlamConfig`。
 2. 创建发布器、TF、订阅和 `finish` 定时器。
-3. 构造 `VoxelSlamEngine`：写外参、噪声、体素阈值，必要时创建 `save_path/bagname` 目录。
+3. 构造 `VoxelSlamEngine`：写外参、噪声、体素阈值，必要时用 filesystem 创建 `save_path/bagname` 目录。
 4. 启动回环线程、全局建图线程、里程计线程。
 
 回环线程启动时会：

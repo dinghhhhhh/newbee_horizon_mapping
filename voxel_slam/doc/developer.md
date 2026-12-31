@@ -17,7 +17,7 @@ src/odometry/                  SensorSync、EKF、预积分、LIO
 src/voxel_map/                 八叉树、局部 BA、GBA
 src/descriptor/                STD / BTC 描述子
 src/loop_closure/              回环线程、PGO、ICP
-src/io/                        SlamSink、点云解析、VisualPublisher、MapArchive
+src/io/                        SlamSink、点云解析、会话目录、VisualPublisher、MapArchive
 ```
 
 算法文件不应再引入 `rclcpp`。新的 ROS 接口加到 `VoxelSlamNode`，通过 `VoxelSlamConfig`、`SlamParams` 或 `SlamSink` 交给算法。

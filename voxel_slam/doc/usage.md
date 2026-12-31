@@ -4,7 +4,7 @@
 
 - Ubuntu 24.04
 - ROS 2 Jazzy
-- 依赖：`rclcpp`、`rclcpp_components`、`sensor_msgs`、`geometry_msgs`、`tf2_ros`、`pcl_conversions`、PCL、Eigen、GTSAM
+- 依赖：`rclcpp`、`rclcpp_components`、`sensor_msgs`、`geometry_msgs`、`nav_msgs`、`diagnostic_msgs`、`tf2_ros`、`pcl_conversions`、PCL、Eigen、GTSAM（`libgtsam-dev`）
 
 ## 编译
 
@@ -128,7 +128,7 @@ General:
 ## 推荐操作顺序
 
 1. 确认 Mid360 点云和 IMU 话题有数据
-2. 修改 `mid360.yaml` 的 `save_path`、外参
+2. 修改 `mid360.yaml` 的 `save_path`、外参。默认 `save_path` 为空，打开 `is_save_map` 前必须写成可写目录
 3. 启动 launch
 4. 初始化阶段走一小段有结构的路径
 5. 正常扫图

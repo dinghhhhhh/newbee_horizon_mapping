@@ -2,6 +2,7 @@
 #include "idle_wait.hpp"
 #include "file_reader_writer.hpp"
 #include "result_output.hpp"
+#include "session_directory.hpp"
 #include "slam_initialization.hpp"
 #include "voxel_slam.hpp"
 
@@ -86,8 +87,7 @@ void VoxelSlamEngine::thdLoopClosure()
       jours.push_back(0);
 
       bagname_ = session_names_.back();
-      string cmd = "mkdir " + savepath_ + bagname_ + "/";
-      int ss = system(cmd.c_str());
+      prepareSessionDirectory(savepath_, bagname_);
 
       visual_->pubGlobalPath(multimap_scan_poses_, CloudId::PrevPath, ids);
       visual_->pubGlobalmap(multimap_keyframes_, ids, CloudId::Pmap);

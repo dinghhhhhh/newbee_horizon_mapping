@@ -27,7 +27,7 @@ voxel_slam/
 ## 依赖
 
 - ROS 2 Jazzy：`rclcpp`、`rclcpp_components`、`sensor_msgs`、`geometry_msgs`、`nav_msgs`、`diagnostic_msgs`、`tf2_ros`、`pcl_conversions`
-- PCL、Eigen、GTSAM
+- PCL、Eigen、GTSAM（`package.xml` 中为 `eigen`、`libgtsam-dev`）。CMake 使用 `find_package(GTSAM)`
 
 ## 编译与启动
 
@@ -78,6 +78,6 @@ ros2 param set /voxelslam finish true
 | 参数 | `finish` | 置 true 后结束建图并做最终全局 BA |
 | component | `VoxelSlamNode` | 插件名，库 `libvoxel_slam_component.so` |
 
-参数文件见 `config/mid360.yaml`，由 `VoxelSlamNode` 读取后写入算法配置，例如 `General.lid_topic`。`General.previous_map` 用于加载历史会话地图。订阅回调由 container 的 `MultiThreadedExecutor` 处理。节点实现 `SlamSink`，`VoxelSlamEngine` 在 `start()` 中启动里程计、回环和全局建图线程。
+参数文件见 `config/mid360.yaml`，由 `VoxelSlamNode` 读取后写入算法配置，例如 `General.lid_topic`。`General.save_path` 默认为空，存图前改成可写目录；构造时会补上末尾 `/`，并用 `std::filesystem::create_directories` 创建 `save_path/bagname`。`General.previous_map` 用于加载历史会话地图。订阅回调由 container 的 `MultiThreadedExecutor` 处理。节点实现 `SlamSink`，`VoxelSlamEngine` 在 `start()` 中启动里程计、回环和全局建图线程。
 
 更完整的学习与开发材料在 `doc/`：系统概述、架构、算法、运行流程、回环与全局建图、参数调优、开发指南、论文对照和排障。

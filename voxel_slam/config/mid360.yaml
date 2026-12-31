@@ -4,7 +4,7 @@ voxelslam:
     General:
       lid_topic: "/livox/lidar"
       imu_topic: "/livox/imu"
-      save_path: "/home/zale/save_datas/"
+      save_path: ""
       previous_map: ""
       bagname: "mid360_init"
       blind: 0.5 # 0.5

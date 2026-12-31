@@ -1,9 +1,8 @@
 #include <iostream>
 
-#include <unistd.h>
-
 #include "file_reader_writer.hpp"
 #include "result_output.hpp"
+#include "session_directory.hpp"
 #include "slam_initialization.hpp"
 #include "voxel_slam.hpp"
 
@@ -22,7 +21,7 @@ VoxelSlamEngine::VoxelSlamEngine(const VoxelSlamConfig & config)
   keyframes_ = new KeyframeList();
 
   bagname_ = config.bagname;
-  savepath_ = config.savepath;
+  savepath_ = normalizeSavePath(config.savepath);
   vecT = config.extrinsic_tran;
   vecR = config.extrinsic_rota;
   is_save_map_ = config.is_save_map;
@@ -80,21 +79,18 @@ VoxelSlamEngine::VoxelSlamEngine(const VoxelSlamConfig & config)
     rand_walk_acc, rand_walk_acc, rand_walk_acc;
   params_.mp.resize(win_size_);
 
-  int ss = 0;
-  if (access((savepath_ + bagname_ + "/").c_str(), X_OK) == -1)
+  const SessionDirectoryStatus dir_status = prepareSessionDirectory(savepath_, bagname_);
+  if (dir_status != SessionDirectoryStatus::Created && is_save_map_ == 1)
   {
-    string cmd = "mkdir " + savepath_ + bagname_ + "/";
-    ss = system(cmd.c_str());
-  }
-  else
-  {
-    ss = -1;
-  }
-
-  if (ss != 0 && is_save_map_ == 1)
-  {
-    printf("The pointcloud will be saved in this run.\n");
-    printf("So please clear or rename the existed folder.\n");
+    if (dir_status == SessionDirectoryStatus::AlreadyExists)
+    {
+      printf("The pointcloud will be saved in this run.\n");
+      printf("So please clear or rename the existed folder.\n");
+    }
+    else
+    {
+      printf("save_path is empty or the session directory cannot be created.\n");
+    }
     printf("Disable is_save_map for this run to keep the component alive.\n");
     is_save_map_ = 0;
   }

@@ -84,7 +84,7 @@
 
 ## 8. 多会话加载失败
 
-1. `save_path` 是否以 `/` 结尾
+1. `save_path` 是否指向已有历史会话的根目录；缺末尾 `/` 时程序会自动补上
 2. 历史目录下是否同时有 PCD 和 `alidarState.txt`
 3. `previous_map` 格式是否为 `name:score`
 4. 会话名是否写错
