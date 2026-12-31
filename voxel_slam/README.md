@@ -1,0 +1,81 @@
+# voxel_slam
+
+ROS 2 Jazzy 版 Voxel-SLAM 建图组件，只支持 Livox Mid360(s)。算法流程：初始化 → LIO → 滑窗 Local BA → STD 回环 → 分层 GBA。
+
+本包只支持 **Ubuntu 24.04 + ROS 2 Jazzy**。
+
+## 目录
+
+```
+voxel_slam/
+  src/voxel_slam_node.hpp/.cpp   ROS 2 component：参数、订阅、发布、TF，实现 SlamSink
+  src/engine/                    VoxelSlamEngine 门面、SessionStore、LoopQueue
+  src/common/                    IMU 样本、SlamParams、运行时转发、ROS 参数读取
+  src/core/                      引擎声明、配置初始化、运动初始化、多线程切图
+  src/odometry/                  IMU EKF、预积分、SensorSync、LIO、OdometryFrontend
+  src/mapping/                   LocalMapper
+  src/voxel_map/                 体素八叉树、Local BA、GBA
+  src/descriptor/                BTC / STD 描述子
+  src/loop/                      LoopCloser
+  src/loop_closure/              回环检测与位姿图
+  src/global/                    GlobalMapper
+  src/io/                        SlamSink、VisualPublisher、MapArchive
+  config/mid360.yaml             Mid360(s) 参数
+  launch/                        ROS 2 launch
+  doc/                           算法、流程、参数与开发文档
+```
+
+算法、流程、策略和论文对照见 [`doc/README.md`](doc/README.md)。
+
+## 依赖
+
+- ROS 2 Jazzy：`rclcpp`、`rclcpp_components`、`sensor_msgs`、`tf2_ros`、`pcl_conversions`
+- PCL、Eigen、GTSAM
+
+## 编译与启动
+
+```bash
+colcon build --packages-select voxel_slam
+source install/setup.bash
+ros2 launch voxel_slam vxlm_mid360.launch.py
+```
+
+launch 默认把 `VoxelSlamNode` 装入 `component_container_mt`。也可单独加载：
+
+```bash
+ros2 run rclcpp_components component_container_mt
+ros2 component load /ComponentManager voxel_slam VoxelSlamNode --node-name voxelslam
+```
+
+或运行生成的独立进程（内部仍是同一 component，executor 为 `MultiThreadedExecutor`）：
+
+```bash
+ros2 run voxel_slam voxelslam --ros-args --params-file install/voxel_slam/share/voxel_slam/config/mid360.yaml
+```
+
+只订阅 `sensor_msgs/msg/PointCloud2`。点云需要 `timestamp` 字段：
+
+- `timestamp` 为 float64 绝对纳秒
+- `timestamp` 为 uint32 相对帧起点纳秒，话题默认 `/livox_points`
+
+结束建图并做最终全局 BA：
+
+```bash
+ros2 param set /voxelslam finish true
+```
+
+## 主要接口
+
+| 方向 | 名称 | 说明 |
+| --- | --- | --- |
+| 订阅 | `/livox/lidar` 或配置中的 `General.lid_topic` | `sensor_msgs/msg/PointCloud2`，需带 `timestamp` 字段 |
+| 订阅 | `/livox/imu` 或配置中的 `General.imu_topic` | IMU |
+| 发布 | `/map_scan`、`/map_cmap`、`/map_pmap`、`/map_init` | 当前扫描、当前地图、先前地图、初始化地图 |
+| 发布 | `/map_path`、`/map_true` | 当前轨迹与先前轨迹 |
+| TF | `camera_init` → `aft_mapped` | 当前估计位姿 |
+| 参数 | `finish` | 置 true 后结束建图并做最终全局 BA |
+| component | `VoxelSlamNode` | 插件名，库 `libvoxel_slam_component.so` |
+
+参数文件见 `config/mid360.yaml`，由 `VoxelSlamNode` 读取后写入算法配置，例如 `General.lid_topic`。`General.previous_map` 用于加载历史会话地图。订阅回调由 container 的 `MultiThreadedExecutor` 处理。节点实现 `SlamSink`，`VoxelSlamEngine` 在 `start()` 中启动里程计、回环和全局建图线程。
+
+更完整的学习与开发材料在 `doc/`：系统概述、架构、算法、运行流程、回环与全局建图、参数调优、开发指南、论文对照和排障。
