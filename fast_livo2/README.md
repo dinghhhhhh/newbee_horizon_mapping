@@ -53,7 +53,7 @@ FAST-LIVO2（Fast, Direct LiDAR-Inertial-Visual Odometry）是香港大学 MaRS 
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd /path/to/newbee_horizon_mapping
+cd /path/to/newbee_core_map
 colcon build --packages-up-to fast_livo
 source install/setup.bash
 ```

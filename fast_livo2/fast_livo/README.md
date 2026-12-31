@@ -75,7 +75,7 @@ img_en && lidar_en  →  LIVO
 
 ```bash
 source /opt/ros/jazzy/setup.bash
-cd /path/to/newbee_horizon_mapping
+cd /path/to/newbee_core_map
 colcon build --packages-up-to fast_livo
 source install/setup.bash
 ros2 launch fast_livo mapping_mid360s.launch.py
