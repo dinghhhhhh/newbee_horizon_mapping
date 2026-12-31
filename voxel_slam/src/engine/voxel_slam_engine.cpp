@@ -1,6 +1,3 @@
-#include "global_mapper.hpp"
-#include "loop_closer.hpp"
-#include "odometry_frontend.hpp"
 #include "voxel_slam_engine.hpp"
 
 void VoxelSlamEngine::pushImu(const ImuSamplePtr & sample)
@@ -21,9 +18,10 @@ void VoxelSlamEngine::requestFinish(bool finish)
 void VoxelSlamEngine::start()
 {
   running_.store(true);
-  thread_loop_ = std::thread(&LoopCloser::run, LoopCloser(*this));
-  thread_gba_ = std::thread(&GlobalMapper::run, GlobalMapper(*this));
-  thread_odom_ = std::thread(&OdometryFrontend::run, OdometryFrontend(*this));
+  // 三条算法线程直接跑引擎成员函数，状态仍由 VoxelSlamEngine 持有。
+  thread_loop_ = std::thread(&VoxelSlamEngine::thdLoopClosure, this);
+  thread_gba_ = std::thread(&VoxelSlamEngine::thdGlobalmapping, this);
+  thread_odom_ = std::thread(&VoxelSlamEngine::thdOdometryLocalmapping, this);
 }
 
 void VoxelSlamEngine::stop()

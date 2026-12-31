@@ -44,7 +44,6 @@ add_library(voxel_slam_component SHARED
   src/core/voxel_slam_multi_map.cpp
   src/odometry/ekf_imu.cpp
   src/odometry/lidar_factor.cpp
-  src/odometry/odometry_frontend.cpp
   src/odometry/point_variance.cpp
   src/odometry/point_with_variance.cpp
   src/odometry/preintegration.cpp
@@ -63,11 +62,9 @@ add_library(voxel_slam_component SHARED
   src/descriptor/std_descriptor_match.cpp
   src/descriptor/std_descriptor_plane.cpp
   src/descriptor/std_descriptor_public.cpp
-  src/loop/loop_closer.cpp
   src/loop_closure/plane_icp.cpp
   src/loop_closure/voxel_slam_loop.cpp
   src/loop_closure/voxel_slam_loop_graph.cpp
-  src/global/global_mapper.cpp
   src/io/file_reader_writer.cpp
   src/io/result_output.cpp
 )
@@ -78,12 +75,9 @@ target_include_directories(voxel_slam_component PRIVATE
   src/core
   src/engine
   src/odometry
-  src/mapping
   src/voxel_map
   src/descriptor
-  src/loop
   src/loop_closure
-  src/global
   src/io
   ${PCL_INCLUDE_DIRS}
   ${GTSAM_INCLUDE_DIR}
@@ -148,8 +142,8 @@ if(BUILD_TESTING)
 
   ament_add_gtest(test_engine_lifecycle test/test_engine_lifecycle.cpp)
   target_include_directories(test_engine_lifecycle PRIVATE
-    src src/common src/core src/engine src/odometry src/mapping src/voxel_map
-    src/descriptor src/loop src/loop_closure src/global src/io
+    src src/common src/core src/engine src/odometry src/voxel_map
+    src/descriptor src/loop_closure src/io
     ${PCL_INCLUDE_DIRS} ${GTSAM_INCLUDE_DIR})
   target_link_libraries(test_engine_lifecycle voxel_slam_component ${PCL_LIBRARIES} ${GTSAM_LIBRARY})
   ament_target_dependencies(test_engine_lifecycle

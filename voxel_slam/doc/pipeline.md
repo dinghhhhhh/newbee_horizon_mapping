@@ -35,7 +35,7 @@ flowchart TD
 
 1. `VoxelSlamNode` 声明并读取全部 ROS 参数，填入 `VoxelSlamConfig`。
 2. 创建发布器、TF、订阅和 `finish` 定时器。
-3. 构造 `VoxelSlam`：写外参、噪声、体素阈值，必要时创建 `save_path/bagname` 目录。
+3. 构造 `VoxelSlamEngine`：写外参、噪声、体素阈值，必要时创建 `save_path/bagname` 目录。
 4. 启动回环线程、全局建图线程、里程计线程。
 
 回环线程启动时会：
@@ -48,7 +48,7 @@ flowchart TD
 
 里程计线程循环调用 `syncPackages`：
 
-1. 若还没有当前扫描，从 `pcl_buf` 取一帧，用点的最大 `curvature` 得到扫描结束时间。
+1. 若还没有当前扫描，从 `SensorSync` 取一帧，用点的最大 `curvature` 得到扫描结束时间。
 2. 等到最新 IMU 时间超过扫描结束时间。
 3. 取出覆盖该扫描的 IMU。IMU 少于等于 4 条则本帧失败。
 
@@ -169,7 +169,7 @@ ros2 param set /voxelslam finish true
 
 | 阶段 | 点云在哪 | 位姿在哪 |
 | --- | --- | --- |
-| 回调 | `pcl_buf` | 无 |
+| 回调 | `SensorSync` 点云队列 | 无 |
 | LIO 后 | `pvec_buf_`，IMU 系 | `x_curr_` / `x_buf_` |
 | 边缘化后 | `ScanPose::pvec` | `ScanPose::x` |
 | 关键帧 | `Keyframe::plptr`，关键帧局部系 | `Keyframe::x0` |

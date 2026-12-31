@@ -128,7 +128,7 @@ Mid360 配置里 `ratio_drift = 0.01`，比论文举例的更严或同量级，�
 
 ## 8. 在线全局建图
 
-`GlobalMapper::run` 在会话进行中持续工作：
+`thdGlobalmapping` 在会话进行中持续工作：
 
 ```text
 关键帧窗口 size=10, stride=5

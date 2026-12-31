@@ -6,16 +6,14 @@
 flowchart TD
   launch[launch / component_container_mt] --> node[VoxelSlamNode]
   node --> engine[VoxelSlamEngine]
-  engine --> frontend[OdometryFrontend]
-  engine --> localMap[LocalMapper]
-  engine --> loopCloser[LoopCloser]
-  engine --> globalMapper[GlobalMapper]
+  engine --> odom[thdOdometryLocalmapping]
+  engine --> loop[thdLoopClosure]
+  engine --> gba[thdGlobalmapping]
   engine --> sink[SlamSink]
   node --> sink
-  frontend --> voxelMap[OctoTree 局部地图]
-  localMap --> voxelMap
-  loopCloser --> store[SessionStore]
-  globalMapper --> store
+  odom --> voxelMap[OctoTree 局部地图]
+  loop --> keyframes[scan_poses / keyframes]
+  gba --> keyframes
 ```
 
 `VoxelSlamNode` 在构造时读取参数、创建 `VoxelSlamEngine`，并调用 `start()` 启动三条算法线程。container 或生成的 `voxelslam` 进程负责 `MultiThreadedExecutor` spin。节点析构时调用 `stop()` 并 join 工作线程。
@@ -39,9 +37,9 @@ ros2 component load /ComponentManager voxel_slam VoxelSlamNode --node-name voxel
 
 | 线程 | 入口 | 职责 |
 | --- | --- | --- |
-| 里程计 + 局部建图 | `OdometryFrontend::run` | 同步传感器、初始化、LIO、滑窗 BA、边缘化 |
-| 回环 | `LoopCloser::run` | 消费边缘化扫描、STD 检索、PGO、地图交接 |
-| 全局建图 | `GlobalMapper::run` | 在线 keyframe BA；会话结束时做全局 BA |
+| 里程计 + 局部建图 | `VoxelSlamEngine::thdOdometryLocalmapping` | 同步传感器、初始化、LIO、滑窗 BA、边缘化 |
+| 回环 | `VoxelSlamEngine::thdLoopClosure` | 消费边缘化扫描、STD 检索、PGO、地图交接 |
+| 全局建图 | `VoxelSlamEngine::thdGlobalmapping` | 在线 keyframe BA；会话结束时做全局 BA |
 
 线程间主要通道：
 
@@ -73,7 +71,7 @@ ros2 component load /ComponentManager voxel_slam VoxelSlamNode --node-name voxel
 
 - 扫描：`ScanPose`，含位姿、点云、PGO 用的 `v6` 方差。
 - 关键帧：回环线程把最近 `win_size_` 帧变到当前关键帧坐标系后降采样，写入 `Keyframe::plptr`。
-- 子图：`GlobalMapper` 每攒满 10 个关键帧做一次 BA，合成一个 `gba_submaps` 节点；窗口每次弹出 5 帧，因此相邻子图重叠 5 个关键帧。
+- 子图：`thdGlobalmapping` 每攒满 10 个关键帧做一次 BA，合成一个 `gba_submaps` 节点；窗口每次弹出 5 帧，因此相邻子图重叠 5 个关键帧。
 
 论文写关键帧生成还要求相对上一关键帧位移 / 转角超过阈值。代码里的跳过条件是：转角 `< 5°` **且** 位移 `< 0.1 m` 时不生成关键帧。这比论文示例的 `0.5 m / 5°` 更松，静止时仍可能因窗口滑动继续产出扫描节点。
 

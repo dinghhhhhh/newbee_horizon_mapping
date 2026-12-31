@@ -4,23 +4,20 @@
 
 ```text
 src/voxel_slam_node.*          ROS 2 component，实现 SlamSink
-src/engine/                    VoxelSlamEngine 门面与会话容器
+src/engine/                    引擎生命周期与 GBA 握手
 src/common/imu_sample.hpp      算法侧 IMU 样本
 src/common/slam_params.hpp     体素 / IMU / GBA 运行参数
 src/common/slam_runtime.hpp    把时钟、退出、发布转发到 SlamSink
 src/common/ros2.hpp            仅节点使用的参数读取
-src/core/voxel_slam.*          VoxelSlamEngine 声明与共享状态
+src/core/voxel_slam.hpp        VoxelSlamEngine 声明与共享状态
 src/core/slam_initialization.* MotionInitializer
 src/core/slam_utilities.*      回环后地图切换、关键帧回载
 src/core/voxel_slam_multi_map.cpp
-src/odometry/                  SensorSync、EKF、预积分、LIO、OdometryFrontend
-src/mapping/                   LocalMapper
+src/odometry/                  SensorSync、EKF、预积分、LIO
 src/voxel_map/                 八叉树、局部 BA、GBA
 src/descriptor/                STD / BTC 描述子
-src/loop/                      LoopCloser
 src/loop_closure/              回环线程、PGO、ICP
-src/global/                    GlobalMapper
-src/io/                        SlamSink、VisualPublisher、MapArchive
+src/io/                        SlamSink、点云解析、VisualPublisher、MapArchive
 ```
 
 算法文件不应再引入 `rclcpp`。新的 ROS 接口加到 `VoxelSlamNode`，通过 `VoxelSlamConfig`、`SlamParams` 或 `SlamSink` 交给算法。
@@ -45,9 +42,9 @@ src/io/                        SlamSink、VisualPublisher、MapArchive
 
 开发时默认这些函数跑在不同线程：
 
-- `OdometryFrontend::run`
-- `LoopCloser::run`
-- `GlobalMapper::run`
+- `VoxelSlamEngine::thdOdometryLocalmapping`
+- `VoxelSlamEngine::thdLoopClosure`
+- `VoxelSlamEngine::thdGlobalmapping`
 - ROS 回调：`onImu` / `onCloud` / `onFinishTimer`
 
 必须遵守：

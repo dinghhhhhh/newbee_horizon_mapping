@@ -1,6 +1,6 @@
 /**
  * @file voxel_slam.hpp
- * @brief Voxel-SLAM 算法核心 VoxelSlam：LIO 里程计、局部建图、回环与全局 BA
+ * @brief Voxel-SLAM 算法核心 VoxelSlamEngine：LIO 里程计、局部建图、回环与全局 BA
  *
  * 处理流程：同步点云/IMU → 初始化对齐 → 滑动窗口 LIO/LBA →
  * 回环检测与位姿图优化 → HBA 全局建图 → 可选落盘存图

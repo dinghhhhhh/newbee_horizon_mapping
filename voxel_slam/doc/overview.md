@@ -48,7 +48,7 @@ LiDAR + IMU
 
 - 只接收 `sensor_msgs/msg/PointCloud2`，不再支持 Livox `CustomMsg`。
 - 雷达限定 Mid360(s)，点云必须带 `timestamp`。
-- ROS 接口集中在 `VoxelSlamNode`；算法核心是 `VoxelSlam`。
+- ROS 接口集中在 `VoxelSlamNode`；算法核心是 `VoxelSlamEngine`。
 - 默认以 `component_container_mt` 加载 `VoxelSlamNode`。
 
 论文实验覆盖 Hesai、Avia、HDL-32E 等多种雷达。本仓库的描述子参数、盲区和外参按 Mid360(s) 配置，换传感器时不能直接沿用论文表格里的误差数字。

@@ -8,9 +8,9 @@
 | --- | --- |
 | Initialization | `VoxelSlamEngine::initialization` + `MotionInitializer::motionInit` |
 | Odometry | `ImuEkf::process` + `VoxelSlamEngine::lioStateEstimation` |
-| Local mapping | `OdometryFrontend::run` 中窗口满后的 BA / 边缘化 |
-| Loop closure | `LoopCloser::run` |
-| Global mapping | `GlobalMapper::run` + `topDownProcess` |
+| Local mapping | `thdOdometryLocalmapping` 中窗口满后的 BA / 边缘化 |
+| Loop closure | `thdLoopClosure` |
+| Global mapping | `thdGlobalmapping` + `topDownProcess` |
 | Adaptive voxel map | `OctoTree` / `OctreeGBA` / STD 内部体素 |
 | LiDAR-inertial BA | `LiBaOptimizer` / `LiBaOptimizerGravity` |
 | BTC | `StdManager`，参数在 `btc_config.cpp` |
