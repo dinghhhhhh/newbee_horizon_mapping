@@ -1,0 +1,37 @@
+<?xml version="1.0"?>
+<?xml-model href="http://download.ros.org/schema/package_format3.xsd" schematypens="http://www.w3.org/2001/XMLSchema"?>
+<package format="3">
+  <name>pointcloud_map_loader</name>
+  <version>1.10.0</version>
+  <description>The pointcloud_map_loader package</description>
+  <maintainer email="hding@newbee.com">dinghang</maintainer>
+
+  <license>Apache License 2.0</license>
+  <author email="hding@newbee.com">dinghang</author>
+
+  <buildtool_depend>ament_cmake_auto</buildtool_depend>
+  <buildtool_depend>newbee_cmake</buildtool_depend>
+
+  <depend>newbee_agnocast_wrapper</depend>
+  <depend>newbee_map_msgs</depend>
+  <depend>fmt</depend>
+  <depend>geometry_msgs</depend>
+  <depend>libboost-dev</depend>
+  <depend>libpcl-all-dev</depend>
+  <depend>pcl_conversions</depend>
+  <depend>rclcpp</depend>
+  <depend>rclcpp_components</depend>
+  <depend>sensor_msgs</depend>
+  <depend>yaml-cpp</depend>
+
+  <test_depend>ament_cmake_gmock</test_depend>
+  <test_depend>ament_lint_auto</test_depend>
+  <test_depend>newbee_lint_common</test_depend>
+  <test_depend>newbee_utils_system</test_depend>
+  <test_depend>launch_testing_ament_cmake</test_depend>
+  <test_depend>ros_testing</test_depend>
+
+  <export>
+    <build_type>ament_cmake</build_type>
+  </export>
+</package>
