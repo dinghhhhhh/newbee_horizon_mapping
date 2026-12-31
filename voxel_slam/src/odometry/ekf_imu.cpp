@@ -25,7 +25,13 @@ void ImuEkf::motionBlur(ImuState & xc,
   {
     printf("%lf %lf\n", pcl_beg_time_, last_pcl_end_time_);
     printf("LiDAR time regress. Please check data\n");
-    exit(0);
+    last_pcl_end_time_ = pcl_end_time_;
+    return;
+  }
+
+  if (pcl_in.empty())
+  {
+    return;
   }
 
   imu_poses_.clear();
@@ -186,6 +192,12 @@ int ImuEkf::process(ImuState & x_curr_,
       init_flag_ = true;
     }
     last_pcl_end_time_ = pcl_end_time_;
+    return 0;
+  }
+
+  if (last_pcl_end_time_ - pcl_beg_time_ > 0.01 || pcl_in.empty() || imus.empty())
+  {
+    motionBlur(x_curr_, pcl_in, imus);
     return 0;
   }
 

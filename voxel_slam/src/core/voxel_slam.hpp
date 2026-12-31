@@ -29,6 +29,7 @@
 
 #include "btc.hpp"
 #include "ekf_imu.hpp"
+#include "gba_handshake.hpp"
 #include "imu_sample.hpp"
 #include "loop_refine.hpp"
 #include "point_variance.hpp"
@@ -132,12 +133,12 @@ public:
 
   std::vector<ScanPoseList *> multimap_scan_poses_;  // 多会话扫描位姿
   std::vector<KeyframeList *> multimap_keyframes_;   // 多会话关键帧
-  volatile int gba_flag_ = 0;                        // 全局 BA（GBA/HBA）触发标志
+  GbaHandshake gba_handshake_;                       // 回环与全局建图的 GBA 握手
   int gba_size_ = 0;                                 // 参与 GBA 的关键帧规模
   std::vector<int> cnct_map_;                        // 多地图连通关系索引
   std::mutex mtx_keyframe_;                          // 保护关键帧与 GBA 边写入
   PgoEdges gba_edges1_, gba_edges2_;                 // HBA 上下游位姿图边
-  bool is_finish_ = false;                           // 是否结束建图流程
+  std::atomic<bool> is_finish_{false};               // 是否结束建图流程
 
   std::vector<std::string> session_names_;  // 多会话名称列表
   std::string bagname_, savepath_;          // 本次运行会话名；地图保存根路径

@@ -3,16 +3,12 @@
  * @brief VoxelSlamNode：ROS 2 参数、传感器回调、点云发布与 TF
  */
 
-#include <algorithm>
-#include <atomic>
 #include <chrono>
-#include <cstdint>
-#include <cstring>
 
 #include <geometry_msgs/msg/transform_stamped.hpp>
 #include <pcl_conversions/pcl_conversions.h>
-#include <sensor_msgs/msg/point_field.hpp>
 
+#include "lidar_parser.hpp"
 #include "octree.hpp"
 #include "ros2.hpp"
 #include "slam_runtime.hpp"
@@ -20,62 +16,9 @@
 
 namespace
 {
-
 double stampToSec(const builtin_interfaces::msg::Time & stamp)
 {
   return rclcpp::Time(stamp).seconds();
-}
-
-const sensor_msgs::msg::PointField * findField(const sensor_msgs::msg::PointCloud2 & msg,
-                                               const char * name)
-{
-  for (const auto & field : msg.fields)
-  {
-    if (field.name == name)
-    {
-      return &field;
-    }
-  }
-  return nullptr;
-}
-
-float readFloat32(const uint8_t * ptr)
-{
-  float value = 0.f;
-  memcpy(&value, ptr, sizeof(float));
-  return value;
-}
-
-float readIntensity(const uint8_t * ptr, uint8_t datatype)
-{
-  if (datatype == sensor_msgs::msg::PointField::UINT8)
-  {
-    return static_cast<float>(*ptr);
-  }
-  if (datatype == sensor_msgs::msg::PointField::FLOAT32)
-  {
-    return readFloat32(ptr);
-  }
-  return 0.f;
-}
-
-// curvature 统一成相对扫描起点的秒，供 IMU 去畸变使用。
-float pointTimeSec(const uint8_t * ptr, uint8_t datatype, double head_ns)
-{
-  if (datatype == sensor_msgs::msg::PointField::UINT32)
-  {
-    uint32_t rel_ns = 0;
-    memcpy(&rel_ns, ptr, sizeof(uint32_t));
-    return static_cast<float>(rel_ns) * 1e-9f;
-  }
-  if (datatype == sensor_msgs::msg::PointField::FLOAT64)
-  {
-    double abs_ns = 0.0;
-    memcpy(&abs_ns, ptr, sizeof(double));
-    double rel_s = (abs_ns - head_ns) * 1e-9;
-    return rel_s > 0.0 ? static_cast<float>(rel_s) : 0.f;
-  }
-  return 0.f;
 }
 }  // namespace
 
@@ -271,41 +214,16 @@ VoxelSlamConfig VoxelSlamNode::loadConfig()
 double VoxelSlamNode::parseLidar(const sensor_msgs::msg::PointCloud2 & msg,
                                  pcl::PointCloud<PointType> & pl_full) const
 {
-  const sensor_msgs::msg::PointField * fx = findField(msg, "x");
-  const sensor_msgs::msg::PointField * fy = findField(msg, "y");
-  const sensor_msgs::msg::PointField * fz = findField(msg, "z");
-  const sensor_msgs::msg::PointField * fi = findField(msg, "intensity");
-  const sensor_msgs::msg::PointField * ft = findField(msg, "timestamp");
-  if (fx == nullptr || fy == nullptr || fz == nullptr || ft == nullptr)
+  LidarParseConfig config;
+  config.blind = config_.blind;
+  config.point_filter_num = point_filter_num_;
+  double stamp_sec = 0.0;
+  if (!parseMid360Cloud(msg, config, pl_full, stamp_sec))
   {
-    printf("Mid360(s) PointCloud2 missing x/y/z/timestamp\n");
-    return stampToSec(msg.header.stamp);
+    RCLCPP_WARN(get_logger(), "Drop Mid360(s) PointCloud2: missing fields or invalid layout");
+    return stamp_sec;
   }
-
-  const int plsize = static_cast<int>(msg.width * msg.height);
-  pl_full.reserve(plsize);
-  const double head_ns = stampToSec(msg.header.stamp) * 1e9;
-  const uint8_t * base = msg.data.data();
-
-  for (int i = 0; i < plsize; i++)
-  {
-    const uint8_t * pt = base + static_cast<size_t>(i) * msg.point_step;
-    PointType ap;
-    ap.x = readFloat32(pt + fx->offset);
-    ap.y = readFloat32(pt + fy->offset);
-    ap.z = readFloat32(pt + fz->offset);
-    ap.intensity = (fi == nullptr) ? 0.f : readIntensity(pt + fi->offset, fi->datatype);
-    ap.curvature = pointTimeSec(pt + ft->offset, ft->datatype, head_ns);
-
-    if (i % point_filter_num_ == 0)
-    {
-      if (ap.x * ap.x + ap.y * ap.y + ap.z * ap.z > blind_sq_)
-      {
-        pl_full.push_back(ap);
-      }
-    }
-  }
-  return stampToSec(msg.header.stamp);
+  return stamp_sec;
 }
 
 void VoxelSlamNode::onImu(const sensor_msgs::msg::Imu::ConstSharedPtr & msg)
@@ -328,28 +246,10 @@ void VoxelSlamNode::onCloud(const sensor_msgs::msg::PointCloud2::ConstSharedPtr 
 {
   pcl::PointCloud<PointType>::Ptr pl_ptr(new pcl::PointCloud<PointType>());
   const double t0 = parseLidar(*msg, *pl_ptr);
-
-  if (pl_ptr->empty())
+  if (!prepareLidarFrame(*pl_ptr))
   {
-    PointType ap;
-    ap.x = 0;
-    ap.y = 0;
-    ap.z = 0;
-    ap.intensity = 0;
-    ap.curvature = 0;
-    pl_ptr->push_back(ap);
-    ap.curvature = 0.09;
-    pl_ptr->push_back(ap);
-  }
-
-  std::sort(pl_ptr->begin(), pl_ptr->end(),
-            [](PointType & x, PointType & y)
-            {
-              return x.curvature < y.curvature;
-            });
-  while (pl_ptr->back().curvature > 0.11)
-  {
-    pl_ptr->points.pop_back();
+    RCLCPP_WARN(get_logger(), "Drop empty or out-of-window Mid360(s) scan");
+    return;
   }
 
   slam_->pushLidar(pl_ptr, t0);

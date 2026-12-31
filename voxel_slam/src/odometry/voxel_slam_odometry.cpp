@@ -38,7 +38,7 @@ void VoxelSlamEngine::thdOdometryLocalmapping()
       jour = 0;
     }
 
-    if (is_finish_)
+    if (is_finish_.load())
     {
       break;
     }

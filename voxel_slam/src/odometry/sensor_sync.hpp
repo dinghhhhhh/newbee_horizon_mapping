@@ -31,6 +31,7 @@ private:
   std::deque<pcl::PointCloud<PointType>::Ptr> pcl_buf_;
   std::deque<double> time_buf_;
   double imu_last_time_ = -1;
+  bool pl_ready_ = false;
 };
 
 #endif  // ODOMETRY_SENSOR_SYNC_HPP

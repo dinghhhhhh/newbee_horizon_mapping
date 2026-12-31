@@ -80,7 +80,7 @@
 1. 确认参数真的设到 `/voxelslam`
 2. 等待回环队列排空和 GBA 结束
 3. 若初始化从未成功，`keyframes_` 可能为空，结束流程会直接返回
-4. 全局线程若仍在做在线 keyframe BA，需要等到 `gba_flag_` 握手完成
+4. 全局线程若仍在做在线 keyframe BA，需要等到 `gba_handshake_` 完成
 
 ## 8. 多会话加载失败
 

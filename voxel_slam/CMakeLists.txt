@@ -36,6 +36,8 @@ add_library(voxel_slam_component SHARED
   src/voxel_slam_node.cpp
   src/common/slam_runtime.cpp
   src/engine/voxel_slam_engine.cpp
+  src/engine/gba_handshake.cpp
+  src/io/lidar_parser.cpp
   src/core/slam_initialization.cpp
   src/core/slam_utilities.cpp
   src/core/voxel_slam_constructor.cpp
@@ -108,5 +110,50 @@ install(TARGETS voxel_slam_component
   RUNTIME DESTINATION bin
 )
 install(DIRECTORY launch config rviz_cfg doc DESTINATION share/${PROJECT_NAME})
+
+if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+
+  ament_add_gtest(test_sensor_sync
+    test/test_sensor_sync.cpp
+    src/odometry/sensor_sync.cpp
+    src/odometry/ekf_imu.cpp
+  )
+  target_include_directories(test_sensor_sync PRIVATE
+    src src/common src/odometry src/voxel_map ${PCL_INCLUDE_DIRS})
+  target_link_libraries(test_sensor_sync ${PCL_LIBRARIES})
+
+  ament_add_gtest(test_imu_ekf
+    test/test_imu_ekf.cpp
+    src/odometry/ekf_imu.cpp
+  )
+  target_include_directories(test_imu_ekf PRIVATE
+    src src/common src/odometry src/voxel_map ${PCL_INCLUDE_DIRS})
+  target_link_libraries(test_imu_ekf ${PCL_LIBRARIES})
+
+  ament_add_gtest(test_lidar_parser
+    test/test_lidar_parser.cpp
+    src/io/lidar_parser.cpp
+  )
+  target_include_directories(test_lidar_parser PRIVATE
+    src src/common src/io ${PCL_INCLUDE_DIRS})
+  ament_target_dependencies(test_lidar_parser sensor_msgs rclcpp)
+  target_link_libraries(test_lidar_parser ${PCL_LIBRARIES})
+
+  ament_add_gtest(test_gba_handshake
+    test/test_gba_handshake.cpp
+    src/engine/gba_handshake.cpp
+  )
+  target_include_directories(test_gba_handshake PRIVATE src src/engine)
+
+  ament_add_gtest(test_engine_lifecycle test/test_engine_lifecycle.cpp)
+  target_include_directories(test_engine_lifecycle PRIVATE
+    src src/common src/core src/engine src/odometry src/mapping src/voxel_map
+    src/descriptor src/loop src/loop_closure src/global src/io
+    ${PCL_INCLUDE_DIRS} ${GTSAM_INCLUDE_DIR})
+  target_link_libraries(test_engine_lifecycle voxel_slam_component ${PCL_LIBRARIES} ${GTSAM_LIBRARY})
+  ament_target_dependencies(test_engine_lifecycle
+    rclcpp rclcpp_components sensor_msgs geometry_msgs tf2_ros pcl_conversions)
+endif()
 
 ament_package()

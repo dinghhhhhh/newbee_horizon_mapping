@@ -64,6 +64,8 @@ ros2 run voxel_slam voxelslam --ros-args --params-file install/voxel_slam/share/
 ros2 param set /voxelslam finish true
 ```
 
+`finish=true` 会排空回环队列并做最终全局 BA。卸载组件或析构节点时只停止工作线程，不再额外触发这次握手。缺 `timestamp` 或无效的点云帧会被丢弃。
+
 ## 主要接口
 
 | 方向 | 名称 | 说明 |

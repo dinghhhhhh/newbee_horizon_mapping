@@ -270,7 +270,8 @@ void OctoTree::margi(int win_count_,
     if (opt_state_ >= int(vox_opt.pcr_adds_.size()))
     {
       printf("Error: opt_state_: %d %zu\n", opt_state_, vox_opt.pcr_adds_.size());
-      exit(0);
+      voxel_mutex_.unlock();
+      return;
     }
 
     if (opt_state_ >= 0)

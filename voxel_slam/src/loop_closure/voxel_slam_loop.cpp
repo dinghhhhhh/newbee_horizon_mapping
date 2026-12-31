@@ -102,7 +102,7 @@ void VoxelSlamEngine::thdLoopClosure()
       stepsizes.push_back(0);
     }
 
-    if (is_finish_ && buf_lba2loop_.empty())
+    if (is_finish_.load() && buf_lba2loop_.empty())
     {
       break;
     }
@@ -426,7 +426,8 @@ void VoxelSlamEngine::thdLoopClosure()
   malloc_trim(0);
 
   // 结束：最终构图、顶层优化与可选地图保存
-  if (is_finish_)
+  // 只有 finish 会话且引擎仍在运行时才做最终 GBA；stop() 只负责让线程退出。
+  if (is_finish_.load() && running_.load())
   {
     if (keyframes_ != nullptr && keyframes_->empty() && !multimap_keyframes_.empty())
     {

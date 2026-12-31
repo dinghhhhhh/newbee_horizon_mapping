@@ -51,7 +51,7 @@ ros2 component load /ComponentManager voxel_slam VoxelSlamNode --node-name voxel
 | `buf_lba2loop_` | 局部 BA 边缘化 | 回环线程 | `mtx_loop_` |
 | `keyframes_` | 回环线程 | 全局建图线程 | `mtx_keyframe_` |
 | `loop_detect_` / `map_loop_` | 回环线程 | 里程计线程 `loopUpdate` | 标志位交接 |
-| `gba_flag_` | 回环结束流程 | 全局建图线程 | 忙等握手 |
+| `gba_handshake_` | 回环结束流程 | 全局建图线程 | 条件变量握手 |
 
 回环成功后，里程计线程看到 `loop_detect_ == 1`，调用 `loopUpdate()`：丢掉旧局部地图，换上 `map_loop_`，并把窗口状态乘上修正量 `dx_`。
 
@@ -135,4 +135,4 @@ ros2 component load /ComponentManager voxel_slam VoxelSlamNode --node-name voxel
 - 相对时间写入 PCL `curvature`，供去畸变使用
 - `General.point_filter_num` 抽点，`General.blind` 按距离平方剔除近点
 
-同步策略见 `SensorSync::syncPackages`：先取一帧点云，等 IMU 时间覆盖扫描结束时刻，再抽出该时间窗内的 IMU。IMU 队列被抽空会直接 `exit(0)`，因此 IMU 必须稳定到达。
+同步策略见 `SensorSync::syncPackages`：先取一帧点云，等 IMU 时间覆盖扫描结束时刻，再抽出该时间窗内的 IMU。IMU 短暂中断时本帧同步失败并继续等待，组件进程保持运行。缺字段、缓冲越界或整理后为空的点云会在节点侧丢弃。

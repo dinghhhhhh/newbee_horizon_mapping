@@ -138,7 +138,7 @@ flowchart TD
 2. 窗口满则 `hbaAddEdge`，生成子图
 3. 窗口弹出 5 帧，继续滑
 
-会话结束时，回环线程置 `gba_flag_ = 1`，全局线程对所有连通子图做全局 BA，然后清零标志。回环线程在 `topDownProcess` 里等待，再把 GBA 产生的相对边加回位姿图做最终 ISAM2。
+会话结束时，回环线程发起 `gba_handshake_`，全局线程对所有连通子图做全局 BA，然后完成握手。回环线程在 `topDownProcess` 里等待，再把 GBA 产生的相对边加回位姿图做最终 ISAM2。若此时调用 `stop()`，握手会被中止，线程退出。
 
 ## 9. 退化复位与新会话
 
@@ -163,7 +163,7 @@ ros2 param set /voxelslam finish true
 2. 回环线程在队列排空后退出，执行最终构图和 `topDownProcess`
 3. 若 `is_save_map = 1`，写各会话 `alidarState.txt` 和 `edge.txt`
 
-`finish` 只结束算法会话，不会自动杀掉 ROS 进程。需要停节点时再结束 launch 或 container。
+`finish` 只结束算法会话，不会自动杀掉 ROS 进程。需要停节点时再结束 launch 或 container。析构时 `stop()` 只清 `running_` 并中止 GBA 握手，不会在卸载路径上再跑最终优化。
 
 ## 11. 一帧数据的所有权
 

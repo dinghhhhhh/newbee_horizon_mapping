@@ -14,7 +14,7 @@ void VoxelSlamEngine::topDownProcess(gtsam::Values & initial,
 {
   cnct_map_ = ids;
   gba_size_ = multimap_keyframes_.back()->size();
-  gba_flag_ = 1;
+  gba_handshake_.request();
 
   pcl::PointCloud<PointType> pl0;
   pubPlFunc(pl0, CloudId::Pmap);
@@ -24,8 +24,10 @@ void VoxelSlamEngine::topDownProcess(gtsam::Values & initial,
   pubPlFunc(pl0, CloudId::Scan);
 
   double t0 = nowSec();
-  while (gba_flag_)
-    ;
+  if (!gba_handshake_.wait(running_))
+  {
+    return;
+  }
 
   for (PgoEdge & edge : gba_edges1_.edges)
   {
@@ -320,9 +322,9 @@ void VoxelSlamEngine::thdGlobalmapping()
 
     KeyframeList & smps = *multimap_keyframes_[smp_mp];
     int total_ba = 0;
-    if (gba_flag_ == 1 && smp_mp >= cnct_map_.back() && gba_size_ <= buf_base)
+    if (gba_handshake_.pending() && smp_mp >= cnct_map_.back() && gba_size_ <= buf_base)
     {
-      printf("gba_flag_ enter: %d\n", gba_flag_);
+      printf("gba handshake enter\n");
       total_ba = 1;
     }
     else if (smps.size() <= buf_base)
@@ -379,7 +381,7 @@ void VoxelSlamEngine::thdGlobalmapping()
       gba_edges2_.mates.clear();
       hbaAddEdge(xs, gba_submaps, gba_edges2_, cnct_map_, total_max_iter, thread_num_);
 
-      if (is_finish_)
+      if (is_finish_.load())
       {
         for (int i = 0; i < gba_submaps.size(); i++)
           delete gba_submaps[i];
@@ -387,7 +389,7 @@ void VoxelSlamEngine::thdGlobalmapping()
       gba_submaps.clear();
 
       malloc_trim(0);
-      gba_flag_ = 0;
+      gba_handshake_.complete();
     }
     else if (smp_flag == 1 && multimap_keyframes_[smp_mp]->size() <= buf_base)
     {
@@ -402,4 +404,6 @@ void VoxelSlamEngine::thdGlobalmapping()
         localID.pop_front();
     }
   }
+
+  gba_handshake_.abort();
 }

@@ -69,7 +69,7 @@ ros2 run voxel_slam voxelslam --ros-args \
 | `uint32` | 相对本帧起点的纳秒 |
 | `float64` | 绝对纳秒 |
 
-`intensity` 可选。没有 `timestamp` 时解析会报 `Mid360(s) PointCloud2 missing x/y/z/timestamp`，后续同步失败。
+`intensity` 可选。没有 `timestamp`、缓冲长度不够或整理后没有有效点时，该帧会被丢弃，节点打警告日志。
 
 ### IMU
 
@@ -77,7 +77,7 @@ ros2 run voxel_slam voxelslam --ros-args \
 
 ### 时间同步
 
-LiDAR 与 IMU 时间基必须一致。扫描结束前必须已经收到覆盖该时刻的 IMU，否则该帧会一直等。IMU 中断会导致同步逻辑在队列抽空时退出。
+LiDAR 与 IMU 时间基必须一致。扫描结束前必须已经收到覆盖该时刻的 IMU，否则该帧会一直等。IMU 短暂中断时同步失败并等待后续 IMU，不会退出进程。
 
 ## 输出
 
@@ -96,7 +96,7 @@ RViz 可直接看：
 ros2 param set /voxelslam finish true
 ```
 
-等待终端出现全局优化日志后再停进程。若 `is_save_map = 1`，此时才会写完整位姿和回环边。
+等待终端出现全局优化日志后再停进程。若 `is_save_map = 1`，此时才会写完整位姿和回环边。直接卸载组件或结束进程时，`stop()` 只让算法线程退出，不会再启动最终 GBA。
 
 ## 保存与多会话
 

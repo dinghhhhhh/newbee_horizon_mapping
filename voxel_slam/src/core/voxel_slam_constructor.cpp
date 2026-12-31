@@ -26,7 +26,7 @@ VoxelSlamEngine::VoxelSlamEngine(const VoxelSlamConfig & config)
   vecT = config.extrinsic_tran;
   vecR = config.extrinsic_rota;
   is_save_map_ = config.is_save_map;
-  is_finish_ = config.finish;
+  is_finish_.store(config.finish);
   odom_ekf_.imu_topic_ = config.imu_topic;
 
   cov_gyr_ = config.odom_cov_gyr;
@@ -95,7 +95,8 @@ VoxelSlamEngine::VoxelSlamEngine(const VoxelSlamConfig & config)
   {
     printf("The pointcloud will be saved in this run.\n");
     printf("So please clear or rename the existed folder.\n");
-    exit(0);
+    printf("Disable is_save_map for this run to keep the component alive.\n");
+    is_save_map_ = 0;
   }
 
   sws_.resize(thread_num_);

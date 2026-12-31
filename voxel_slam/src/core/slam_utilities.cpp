@@ -12,7 +12,7 @@ void readLidarstate(string filename, ScanPoseList & bl_tem)
   if (!file.is_open())
   {
     printf("Error: %s not found\n", filename.c_str());
-    exit(0);
+    return;
   }
 
   string lineStr, str;

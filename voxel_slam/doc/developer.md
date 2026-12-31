@@ -58,7 +58,7 @@ src/io/                        SlamSink、VisualPublisher、MapArchive
 - 不要在回环线程直接改 `surf_map_`；通过 `map_loop_` + `loop_detect_` 交接
 - `is_finish_` 可由节点定时器写入，算法线程只读
 
-`slamOk()` 在节点存活且 ROS 仍运行时为真。组件卸载时节点会先清这个标志，再 join 线程。
+`slamOk()` 在 SlamSink 仍可用且 ROS 仍运行时为真。组件卸载时 `VoxelSlamEngine::stop()` 会清 `running_` 并中止 GBA 握手，再 join 线程。`finish=true` 只置 `is_finish_`，由回环线程在队列排空后做最终优化。
 
 ## 新增参数
 

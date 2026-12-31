@@ -54,20 +54,24 @@ double LidarBaOptimizer::onlyResidual(vector<ImuState> & x_stats, LidarFactor & 
   // voxhess.evaluateOnlyResidual(x_stats, 0, voxhess.plvec_voxels_.size(), residual1);
 
   // int thd_num_ = 2;
-  vector<double> residuals(thd_num_, 0);
+  int thd_num = thd_num_;
   int g_size = voxhess.plvec_voxels_.size();
-  if (g_size < thd_num_)
+  if (g_size <= 0)
   {
-    printf("Too Less Voxel");
-    exit(0);
+    return 0;
   }
-  vector<thread> mthreads(thd_num_);
-  double part = 1.0 * g_size / thd_num_;
-  for (int i = 1; i < thd_num_; i++)
+  if (g_size < thd_num)
+  {
+    thd_num = 1;
+  }
+  vector<double> residuals(thd_num, 0);
+  vector<thread> mthreads(thd_num);
+  double part = 1.0 * g_size / thd_num;
+  for (int i = 1; i < thd_num; i++)
     mthreads[i] = thread(&LidarFactor::evaluateOnlyResidual, &voxhess, x_stats, part * i,
                          part * (i + 1), ref(residuals[i]));
 
-  for (int i = 0; i < thd_num_; i++)
+  for (int i = 0; i < thd_num; i++)
   {
     if (i != 0)
       mthreads[i].join();

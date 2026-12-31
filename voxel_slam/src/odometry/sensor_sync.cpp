@@ -18,9 +18,7 @@ bool SensorSync::syncPackages(pcl::PointCloud<PointType>::Ptr & pl_ptr,
                               std::deque<ImuSamplePtr> & imus,
                               ImuEkf & p_imu)
 {
-  static bool pl_ready = false;
-
-  if (!pl_ready)
+  if (!pl_ready_)
   {
     std::lock_guard<std::mutex> lock(mutex_);
     if (pcl_buf_.empty())
@@ -31,6 +29,11 @@ bool SensorSync::syncPackages(pcl::PointCloud<PointType>::Ptr & pl_ptr,
     p_imu.pcl_beg_time_ = time_buf_.front();
     pcl_buf_.pop_front();
     time_buf_.pop_front();
+
+    if (pl_ptr == nullptr || pl_ptr->empty())
+    {
+      return false;
+    }
 
     p_imu.pcl_end_time_ = p_imu.pcl_beg_time_ + pl_ptr->back().curvature;
 
@@ -46,12 +49,12 @@ bool SensorSync::syncPackages(pcl::PointCloud<PointType>::Ptr & pl_ptr,
       last_pcl_time_ = p_imu.pcl_end_time_;
     }
 
-    pl_ready = true;
+    pl_ready_ = true;
   }
 
   {
     std::lock_guard<std::mutex> lock(mutex_);
-    if (!pl_ready || imu_last_time_ <= p_imu.pcl_end_time_)
+    if (!pl_ready_ || imu_buf_.empty() || imu_last_time_ <= p_imu.pcl_end_time_)
     {
       return false;
     }
@@ -68,13 +71,13 @@ bool SensorSync::syncPackages(pcl::PointCloud<PointType>::Ptr & pl_ptr,
       imu_buf_.pop_front();
     }
 
+    // IMU 短暂中断时继续等待，不能结束组件进程。
     if (imu_buf_.empty())
     {
-      printf("imu buf empty\n");
-      exit(0);
+      return false;
     }
   }
 
-  pl_ready = false;
+  pl_ready_ = false;
   return imus.size() > 4;
 }
