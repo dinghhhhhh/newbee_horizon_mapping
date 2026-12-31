@@ -61,7 +61,7 @@ ros2 run voxel_slam voxelslam --ros-args --params-file install/voxel_slam/share/
 ros2 param set /voxelslam finish true
 ```
 
-`finish=true` 会排空回环队列并做最终全局 BA。卸载组件或析构节点时只停止工作线程，不再额外触发这次握手。缺 `timestamp` 或无效的点云帧会被丢弃。传感器队列大约保留 2 s 数据，超限丢最旧帧；算法线程空闲时会真正休眠。
+`finish=true` 会排空回环队列并做最终全局 BA。卸载组件或析构节点时只停止工作线程，不再额外触发这次握手。缺 `timestamp` 或无效的点云帧会被丢弃。传感器队列大约保留 2 s 数据，超限丢最旧帧；算法线程空闲时会真正休眠。退化复位后会重新做 IMU 冷启动。重力已经接近世界 Z 轴时，初始化对齐不会再除零。当前帧体素数少于并行线程数时，切图、再切分和边缘化会退回单线程，不会整帧丢点。
 
 ## 主要接口
 

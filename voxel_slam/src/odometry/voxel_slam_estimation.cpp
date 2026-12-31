@@ -354,15 +354,21 @@ void VoxelSlamEngine::systemReset(deque<ImuSamplePtr> & imus)
 
   x_curr_.setZero();
   x_curr_.p = Eigen::Vector3d(0, 0, 30);
-  odom_ekf_.mean_acc_.setZero();
-  odom_ekf_.init_num_ = 0;
-  odom_ekf_.imuInit(imus);
-  x_curr_.g = -odom_ekf_.mean_acc_ * params_.imu_pre.scale_gravity;
+  // 复位后必须重新走 IMU 冷启动，否则会沿用旧 init_flag_ 和上一帧时间
+  odom_ekf_.reset();
+  if (!imus.empty())
+  {
+    odom_ekf_.imuInit(imus);
+    x_curr_.g = -odom_ekf_.mean_acc_ * params_.imu_pre.scale_gravity;
+  }
 
   x_buf_.clear();
   pvec_buf_.clear();
   imu_pre_buf_.clear();
-  pl_tree_->clear();
+  if (pl_tree_)
+  {
+    pl_tree_->clear();
+  }
 
   params_.mp.reset();
   win_base_ = 0;

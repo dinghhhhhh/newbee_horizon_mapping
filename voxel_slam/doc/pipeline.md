@@ -73,7 +73,7 @@ flowchart TD
 3. 发布当前轨迹
 4. 保存原始点云、起始时间和 IMU
 
-窗口满后调用 `MotionInitializer::motionInit`。成功则 `motion_init_flag = 0`，局部体素地图留给后续里程计；失败则 `systemReset`，重新攒窗。
+窗口满后调用 `MotionInitializer::motionInit`。成功则 `motion_init_flag = 0`，局部体素地图留给后续里程计；失败则 `systemReset`，清掉 `ImuEkf::init_flag_` 后重新攒窗并做 IMU 冷启动。
 
 初始化成功的直观现象：
 
@@ -91,7 +91,7 @@ flowchart TD
 5. **发布**：`/map_scan`、`/map_path`、TF
 6. **入窗**：状态、点云、IMU 预积分
 7. **关键帧回载**：`keyframeLoading`
-8. **切体素 / 再切分**：`cutVoxelMulti` + `multiRecut`
+8. **切体素 / 再切分**：`cutVoxelMulti` + `multiRecut`；体素数少于 `thread_num` 时退回单线程
 9. **退化计数**：连续失败则复位
 
 此时局部 BA 还没跑。LIO 结果会先发出去，保证短时延迟；窗口优化在窗口满后进行。
@@ -144,7 +144,7 @@ flowchart TD
 
 连续 LIO 退化超限后：
 
-1. 当前窗口和局部地图清空
+1. 当前窗口和局部地图清空，`ImuEkf` 回到未初始化状态
 2. 尚未送入回环的扫描暂存到 `buf_lba2loop_tem_`
 3. `reset_flag_ = 1`，重新进入初始化
 4. 回环线程把旧会话封存，新会话名变成 `bagname + 序号`

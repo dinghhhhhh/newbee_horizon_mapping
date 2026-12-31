@@ -5,19 +5,38 @@ using namespace std;
 void MotionInitializer::alignGravity(vector<ImuState> & xs)
 {
   // 计算将估计重力旋到世界 Z 轴的旋转，并对整窗位姿统一施加
+  if (xs.empty())
+  {
+    return;
+  }
+
   Eigen::Vector3d g0 = xs[0].g;
-  Eigen::Vector3d n0 = g0 / g0.norm();
+  const double gnorm = g0.norm();
+  if (gnorm < 1e-12)
+  {
+    return;
+  }
+
+  Eigen::Vector3d n0 = g0 / gnorm;
   Eigen::Vector3d n1(0, 0, 1);
   if (n0[2] < 0)
     n1[2] = -1;
 
   Eigen::Vector3d rotvec = n0.cross(n1);
   double rnorm = rotvec.norm();
-  rotvec = rotvec / rnorm;
-
-  Eigen::AngleAxisd angaxis(asin(rnorm), rotvec);
-  Eigen::Matrix3d rot = angaxis.matrix();
-  g0 = rot * g0;
+  Eigen::Matrix3d rot = Eigen::Matrix3d::Identity();
+  // 重力已平行于 Z 轴时叉积为 0，不能再归一化旋转轴
+  if (rnorm >= 1e-8)
+  {
+    rotvec = rotvec / rnorm;
+    Eigen::AngleAxisd angaxis(asin(rnorm), rotvec);
+    rot = angaxis.matrix();
+    g0 = rot * g0;
+  }
+  else
+  {
+    g0 = n1 * gnorm;
+  }
 
   Eigen::Vector3d p0 = xs[0].p;
   for (int i = 0; i < xs.size(); i++)

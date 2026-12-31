@@ -169,6 +169,36 @@ if(BUILD_TESTING)
   target_link_libraries(test_engine_lifecycle voxel_slam_component ${PCL_LIBRARIES} ${GTSAM_LIBRARY})
   ament_target_dependencies(test_engine_lifecycle
     rclcpp rclcpp_components sensor_msgs geometry_msgs nav_msgs diagnostic_msgs tf2_ros pcl_conversions)
+
+  ament_add_gtest(test_system_reset test/test_system_reset.cpp)
+  target_include_directories(test_system_reset PRIVATE
+    src src/common src/core src/engine src/odometry src/voxel_map
+    src/descriptor src/loop_closure src/io
+    ${PCL_INCLUDE_DIRS} ${GTSAM_INCLUDE_DIR})
+  target_link_libraries(test_system_reset voxel_slam_component ${PCL_LIBRARIES} ${GTSAM_LIBRARY})
+  ament_target_dependencies(test_system_reset
+    rclcpp rclcpp_components sensor_msgs geometry_msgs nav_msgs diagnostic_msgs tf2_ros pcl_conversions)
+
+  ament_add_gtest(test_align_gravity test/test_align_gravity.cpp)
+  target_include_directories(test_align_gravity PRIVATE
+    src src/common src/core src/engine src/odometry src/voxel_map
+    src/descriptor src/loop_closure src/io
+    ${PCL_INCLUDE_DIRS} ${GTSAM_INCLUDE_DIR})
+  target_link_libraries(test_align_gravity voxel_slam_component ${PCL_LIBRARIES} ${GTSAM_LIBRARY})
+  ament_target_dependencies(test_align_gravity
+    rclcpp rclcpp_components sensor_msgs geometry_msgs nav_msgs diagnostic_msgs tf2_ros pcl_conversions)
+
+  ament_add_gtest(test_cut_voxel_multi
+    test/test_cut_voxel_multi.cpp
+    src/voxel_map/voxel_operations.cpp
+    src/voxel_map/octree.cpp
+    src/voxel_map/octree_operations.cpp
+    src/odometry/point_with_variance.cpp
+    src/odometry/lidar_factor.cpp
+  )
+  target_include_directories(test_cut_voxel_multi PRIVATE
+    src src/common src/odometry src/voxel_map ${PCL_INCLUDE_DIRS})
+  target_link_libraries(test_cut_voxel_multi ${PCL_LIBRARIES})
 endif()
 
 ament_package()

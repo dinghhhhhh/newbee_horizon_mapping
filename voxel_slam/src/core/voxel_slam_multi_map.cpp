@@ -27,13 +27,17 @@ void VoxelSlamEngine::multiMargi(OctoTreeView & feat_map,
   // return;
 
   int thd_num_ = thread_num_;
-  vector<vector<OctoTree *>> octs(thd_num_);
-
   int g_size = feat_map.size();
-  if (g_size < thd_num_)
+  if (g_size == 0)
   {
     return;
   }
+  // 体素数少于线程数时退回单线程，避免边缘化被整段跳过
+  if (g_size < thd_num_)
+  {
+    thd_num_ = 1;
+  }
+  vector<vector<OctoTree *>> octs(thd_num_);
   vector<thread> mthreads(thd_num_);
   double part = 1.0 * g_size / thd_num_;
   int cnt = 0;
@@ -99,10 +103,17 @@ void VoxelSlamEngine::multiRecut(OctoTreeView & feat_map,
   // }
 
   int thd_num_ = thread_num_;
-  vector<vector<OctoTree *>> octss(thd_num_);
   int g_size = feat_map.size();
-  if (g_size < thd_num_)
+  if (g_size == 0)
+  {
     return;
+  }
+  // 体素数少于线程数时退回单线程，避免再切分被整段跳过
+  if (g_size < thd_num_)
+  {
+    thd_num_ = 1;
+  }
+  vector<vector<OctoTree *>> octss(thd_num_);
   vector<thread> mthreads(thd_num_);
   double part = 1.0 * g_size / thd_num_;
   int cnt = 0;

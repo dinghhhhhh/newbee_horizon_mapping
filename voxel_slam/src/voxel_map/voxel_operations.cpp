@@ -112,12 +112,32 @@ void cutVoxelMulti(OctoTreeMap & feat_map,
     octs.push_back(&(*iter));
   }
 
-  int thd_num_ = sws.size();
-  int g_size = octs.size();
-  if (g_size < thd_num_)
+  auto allocateRange = [&](int head, int tail, vector<SlideWindow *> & sw)
+  {
+    for (int j = head; j < tail; j++)
+    {
+      for (int k : octs[j]->second)
+      {
+        octs[j]->first->allocate(win_count_, (*pvec)[k], pwld[k], sw);
+      }
+    }
+  };
+
+  int thd_num_ = static_cast<int>(sws.size());
+  int g_size = static_cast<int>(octs.size());
+  if (g_size == 0)
   {
     return;
   }
+  // 体素数少于线程数时退回单线程，避免整帧点被丢掉
+  if (thd_num_ <= 1 || g_size < thd_num_)
+  {
+    vector<SlideWindow *> local_sw;
+    vector<SlideWindow *> & sw = thd_num_ > 0 ? sws[0] : local_sw;
+    allocateRange(0, g_size, sw);
+    return;
+  }
+
   vector<thread> mthreads(thd_num_);
   double part = 1.0 * g_size / thd_num_;
 
@@ -133,13 +153,7 @@ void cutVoxelMulti(OctoTreeMap & feat_map,
     mthreads[i] = thread(
       [&](int head, int tail, vector<SlideWindow *> & sw)
       {
-        for (int j = head; j < tail; j++)
-        {
-          for (int k : octs[j]->second)
-          {
-            octs[j]->first->allocate(win_count_, (*pvec)[k], pwld[k], sw);
-          }
-        }
+        allocateRange(head, tail, sw);
       },
       part * i, part * (i + 1), ref(sws[i]));
   }
@@ -148,13 +162,7 @@ void cutVoxelMulti(OctoTreeMap & feat_map,
   {
     if (i == 0)
     {
-      for (int j = 0; j < int(part); j++)
-      {
-        for (int k : octs[j]->second)
-        {
-          octs[j]->first->allocate(win_count_, (*pvec)[k], pwld[k], sws[0]);
-        }
-      }
+      allocateRange(0, int(part), sws[0]);
     }
     else
     {

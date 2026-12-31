@@ -7,12 +7,22 @@ using namespace std;
 
 ImuEkf::ImuEkf()
 {
+  reset();
+}
+
+void ImuEkf::reset()
+{
   init_flag_ = false;
   init_num_ = 0;
+  pcl_beg_time_ = 0.0;
+  pcl_end_time_ = 0.0;
+  last_pcl_end_time_ = -1.0;
   mean_acc_.setZero();
   mean_gyr_.setZero();
   angvel_last_.setZero();
   acc_s_last_.setZero();
+  last_imu_.reset();
+  imu_poses_.clear();
 }
 
 void ImuEkf::motionBlur(ImuState & xc,

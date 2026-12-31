@@ -19,6 +19,7 @@ public:
   /**
    * @brief 将窗口位姿整体旋转，使重力方向与世界 Z 轴对齐
    * @param xs 待对齐的窗口 IMU 状态序列（就地修改）
+   * 重力已平行于 Z 轴或模长接近 0 时保持有限值，不构造退化旋转
    */
   void alignGravity(std::vector<ImuState> & xs);
 

@@ -43,6 +43,9 @@ public:
 
   ImuEkf();
 
+  /** @brief 清掉初始化标志与上一帧时间，供 systemReset 后重新冷启动 */
+  void reset();
+
   void motionBlur(ImuState & xc,
                   pcl::PointCloud<PointType> & pcl_in,
                   std::deque<ImuSamplePtr> & imus);

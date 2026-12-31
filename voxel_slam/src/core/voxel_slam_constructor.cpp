@@ -100,6 +100,7 @@ VoxelSlamEngine::VoxelSlamEngine(const VoxelSlamConfig & config)
   }
 
   sws_.resize(thread_num_);
+  pl_tree_.reset(new pcl::PointCloud<PointType>());
   cout << "bagname_: " << bagname_ << endl;
 }
 
