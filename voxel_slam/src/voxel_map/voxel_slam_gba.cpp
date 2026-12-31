@@ -1,5 +1,4 @@
-#include <unistd.h>
-
+#include "idle_wait.hpp"
 #include "octree_gba.hpp"
 #include "result_output.hpp"
 #include "voxel_slam.hpp"
@@ -310,40 +309,57 @@ void VoxelSlamEngine::thdGlobalmapping()
 
   while (slamOk() && running_.load())
   {
-    if (multimap_keyframes_.empty())
+    size_t map_count = 0;
+    bool last_empty = true;
     {
-      sleep(0.1);
+      std::lock_guard<std::mutex> lock(mtx_keyframe_);
+      map_count = multimap_keyframes_.size();
+      if (map_count > 0)
+      {
+        last_empty = multimap_keyframes_.back()->empty();
+      }
+    }
+    if (map_count == 0)
+    {
+      idleWaitMs(100);
       continue;
     }
 
     int smp_flag = 0;
-    if (smp_mp + 1 < multimap_keyframes_.size() && !multimap_keyframes_.back()->empty())
+    if (smp_mp + 1 < static_cast<int>(map_count) && !last_empty)
       smp_flag = 1;
 
-    KeyframeList & smps = *multimap_keyframes_[smp_mp];
+    size_t smp_size = 0;
+    {
+      std::lock_guard<std::mutex> lock(mtx_keyframe_);
+      smp_size = multimap_keyframes_[smp_mp]->size();
+    }
     int total_ba = 0;
     if (gba_handshake_.pending() && smp_mp >= cnct_map_.back() && gba_size_ <= buf_base)
     {
       printf("gba handshake enter\n");
       total_ba = 1;
     }
-    else if (smps.size() <= buf_base)
+    else if (smp_size <= static_cast<size_t>(buf_base))
     {
       if (smp_flag == 0)
       {
-        sleep(0.1);
+        idleWaitMs(100);
         continue;
       }
     }
     else
     {
-      smps[buf_base]->mp = smp_mp;
+      {
+        std::lock_guard<std::mutex> lock(mtx_keyframe_);
+        multimap_keyframes_[smp_mp]->at(buf_base)->mp = smp_mp;
+      }
       localID.push_back(buf_base);
 
       buf_base++;
       if (localID.size() < wdsize_)
       {
-        sleep(0.1);
+        idleWaitMs(100);
         continue;
       }
     }
@@ -391,7 +407,10 @@ void VoxelSlamEngine::thdGlobalmapping()
       malloc_trim(0);
       gba_handshake_.complete();
     }
-    else if (smp_flag == 1 && multimap_keyframes_[smp_mp]->size() <= buf_base)
+    else if (smp_flag == 1 && [&]() {
+               std::lock_guard<std::mutex> lock(mtx_keyframe_);
+               return multimap_keyframes_[smp_mp]->size() <= static_cast<size_t>(buf_base);
+             }())
     {
       smp_mp++;
       buf_base = 0;

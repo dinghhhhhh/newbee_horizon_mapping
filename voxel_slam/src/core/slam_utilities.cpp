@@ -152,7 +152,7 @@ void VoxelSlamEngine::loopUpdate()
     x.v = dx_.R * x.v;
     x.p = dx_.R * x.p + dx_.p;
     x.R = dx_.R * x.R;
-    if (g_update_ == 1)
+    if (g_update_.load() == 1)
       x.g = dx_.R * x.g;
     // PointType ap;
     ap.x = x.p[0];
@@ -209,9 +209,9 @@ void VoxelSlamEngine::loopUpdate()
   for (auto iter = surf_map_.begin(); iter != surf_map_.end(); ++iter)
     iter->second->recut(win_count_, x_buf_, sws_[0]);
 
-  if (g_update_ == 1)
-    g_update_ = 2;
-  loop_detect_ = 0;
+  if (g_update_.load() == 1)
+    g_update_.store(2);
+  loop_detect_.store(0);
   double t2 = nowSec();
   printf("loop head: %lf %zu\n", t2 - t1, sws_[0].size());
 }

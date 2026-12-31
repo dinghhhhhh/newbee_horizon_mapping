@@ -1,5 +1,4 @@
-#include <unistd.h>
-
+#include "idle_wait.hpp"
 #include "result_output.hpp"
 
 using namespace std;
@@ -143,7 +142,7 @@ void VisualPublisher::pubGlobalmap(vector<KeyframeList *> & relc_submaps,
       if (pl.size() > interval_size)
       {
         pubPlFunc(pl, pub);
-        sleep(0.05);
+        idleWaitMs(50);
         pl.clear();
       }
     }

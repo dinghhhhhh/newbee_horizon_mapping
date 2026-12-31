@@ -59,6 +59,30 @@ TEST(SensorSync, MissingImuReturnsFalseWithoutExit)
   EXPECT_FALSE(sync.syncPackages(cloud, imus, ekf));
 }
 
+TEST(SensorSync, DropsOldestLidarWhenQueueExceedsLimit)
+{
+  SensorSync sync;
+  for (int i = 0; i < 25; ++i)
+  {
+    sync.pushLidar(makeCloud(0.1f), 1.0 + 0.1 * i);
+  }
+
+  EXPECT_EQ(sync.lidarBuffered(), 20u);
+  EXPECT_EQ(sync.droppedLidar(), 5u);
+}
+
+TEST(SensorSync, DropsOldestImuWhenQueueExceedsLimit)
+{
+  SensorSync sync;
+  for (int i = 0; i < 405; ++i)
+  {
+    sync.pushImu(makeImu(0.005 * i));
+  }
+
+  EXPECT_EQ(sync.imuBuffered(), 400u);
+  EXPECT_EQ(sync.droppedImu(), 5u);
+}
+
 TEST(SensorSync, WaitsUntilImuCoversScanEndThenSucceeds)
 {
   SensorSync sync;

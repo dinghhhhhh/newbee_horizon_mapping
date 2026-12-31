@@ -48,14 +48,14 @@ VoxelSlamNode::VoxelSlamNode(const rclcpp::NodeOptions & options)
   slam_ = std::make_unique<VoxelSlamEngine>(config_);
 
   sub_imu_ = create_subscription<sensor_msgs::msg::Imu>(
-    config_.imu_topic, rclcpp::SensorDataQoS().keep_last(80000),
+    config_.imu_topic, rclcpp::SensorDataQoS().keep_last(400),
     [this](const sensor_msgs::msg::Imu::ConstSharedPtr msg)
     {
       onImu(msg);
     });
   // Mid360(s) 只订阅带 timestamp 的 PointCloud2。
   sub_pcl_ = create_subscription<sensor_msgs::msg::PointCloud2>(
-    config_.lid_topic, rclcpp::SensorDataQoS().keep_last(1000),
+    config_.lid_topic, rclcpp::SensorDataQoS().keep_last(20),
     [this](const sensor_msgs::msg::PointCloud2::ConstSharedPtr msg)
     {
       onCloud(msg);

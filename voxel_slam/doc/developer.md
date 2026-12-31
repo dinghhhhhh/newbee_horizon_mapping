@@ -50,10 +50,12 @@ src/io/                        SlamSink、点云解析、VisualPublisher、MapAr
 必须遵守：
 
 - 传感器缓冲只通过 `VoxelSlamEngine::pushImu` / `pushLidar` / `SensorSync::syncPackages` 访问
-- `buf_lba2loop_` 必须在 `mtx_loop_` 下修改
-- `keyframes_` 的写入和全局线程读取必须在 `mtx_keyframe_` 下
+- `SensorSync` 内部队列上限约为 2 s：点云 20 帧，IMU 400 条；超限丢最旧数据
+- `buf_lba2loop_` 的修改和判空都必须在 `mtx_loop_` 下
+- `keyframes_` / `multimap_keyframes_` 的写入和全局线程读取必须在 `mtx_keyframe_` 下
 - 不要在回环线程直接改 `surf_map_`；通过 `map_loop_` + `loop_detect_` 交接
-- `is_finish_` 可由节点定时器写入，算法线程只读
+- `is_finish_`、`loop_detect_`、`reset_flag_`、`g_update_` 是原子量
+- 线程空闲等待使用 `idleWaitMs`，不要调用 POSIX `sleep` 传小数
 
 `slamOk()` 在 SlamSink 仍可用且 ROS 仍运行时为真。组件卸载时 `VoxelSlamEngine::stop()` 会清 `running_` 并中止 GBA 握手，再 join 线程。`finish=true` 只置 `is_finish_`，由回环线程在队列排空后做最终优化。
 

@@ -36,6 +36,7 @@ find_library(GTSAM_LIBRARY
 
 add_library(voxel_slam_component SHARED
   src/voxel_slam_node.cpp
+  src/common/idle_wait.cpp
   src/common/slam_runtime.cpp
   src/engine/voxel_slam_engine.cpp
   src/engine/gba_handshake.cpp
@@ -153,6 +154,12 @@ if(BUILD_TESTING)
     src src/common src/io ${PCL_INCLUDE_DIRS})
   ament_target_dependencies(test_ros_convert
     rclcpp nav_msgs geometry_msgs diagnostic_msgs)
+
+  ament_add_gtest(test_idle_wait
+    test/test_idle_wait.cpp
+    src/common/idle_wait.cpp
+  )
+  target_include_directories(test_idle_wait PRIVATE src src/common)
 
   ament_add_gtest(test_engine_lifecycle test/test_engine_lifecycle.cpp)
   target_include_directories(test_engine_lifecycle PRIVATE

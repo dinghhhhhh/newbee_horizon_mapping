@@ -119,15 +119,15 @@ public:
   std::mutex mtx_loop_;        // 保护回环相关队列与关键帧写入
   std::deque<ScanPosePtr> buf_lba2loop_, buf_lba2loop_tem_;  // LBA→回环 待处理扫描队列及临时缓冲
   KeyframeList * keyframes_;                                 // 关键帧列表
-  int loop_detect_ = 0;                                      // 回环检测触发计数/标志
+  std::atomic<int> loop_detect_{0};                           // 回环检测触发计数/标志
   OctoTreeMap map_loop_;                                     // 回环用局部体素地图
   ImuState dx_;                                              // 回环修正增量位姿
   pcl::PointCloud<PointType>::Ptr pl_kdmap_;                 // 关键帧位置点云（KD 检索）
   pcl::KdTreeFLANN<PointType> kd_keyframes_;                 // 关键帧空间索引
   int history_kfsize_ = 0;                                   // 历史关键帧数量快照
   std::vector<OctoTree *> octos_release_;                    // 待延迟释放的八叉树节点
-  int reset_flag_ = 0;                                       // 系统复位请求标志
-  int g_update_ = 0;                                         // 重力/状态更新标志
+  std::atomic<int> reset_flag_{0};                            // 系统复位请求标志
+  std::atomic<int> g_update_{0};                              // 重力/状态更新标志
   int thread_num_ = 5;                                       // 体素并行处理线程数
   int degrade_bound_ = 10;                                   // 退化判定连续失败上限
 

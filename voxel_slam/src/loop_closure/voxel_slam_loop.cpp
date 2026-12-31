@@ -1,6 +1,5 @@
-#include <unistd.h>
-
 #include "btc.hpp"
+#include "idle_wait.hpp"
 #include "file_reader_writer.hpp"
 #include "result_output.hpp"
 #include "slam_initialization.hpp"
@@ -59,9 +58,9 @@ void VoxelSlamEngine::thdLoopClosure()
   while (slamOk() && running_.load())
   {
     // 会话重置：新建 STD 管理器与扫描/关键帧缓冲
-    if (reset_flag_ == 1)
+    if (reset_flag_.load() == 1)
     {
-      reset_flag_ = 0;
+      reset_flag_.store(0);
       for (ScanPosePtr & bl : buf_lba2loop_tem_)
       {
         bl->pvec = nullptr;
@@ -102,14 +101,19 @@ void VoxelSlamEngine::thdLoopClosure()
       stepsizes.push_back(0);
     }
 
-    if (is_finish_.load() && buf_lba2loop_.empty())
+    bool loop_buf_empty = false;
+    {
+      std::lock_guard<std::mutex> lock(mtx_loop_);
+      loop_buf_empty = buf_lba2loop_.empty();
+    }
+    if (is_finish_.load() && loop_buf_empty)
     {
       break;
     }
 
-    if (buf_lba2loop_.empty() || loop_detect_ == 1)
+    if (loop_buf_empty || loop_detect_.load() == 1)
     {
-      sleep(0.01);
+      idleWaitMs(10);
       continue;
     }
     // 取出一帧扫描，写入因子图初值与里程计边
@@ -271,7 +275,7 @@ void VoxelSlamEngine::thdLoopClosure()
               isGraph = true;
               isOpt = true;
               relc_counts[id] = 0;
-              g_update_ = 1;
+              g_update_.store(1);
               isPush = true;
               jours[id] = 0;
             }
@@ -411,7 +415,7 @@ void VoxelSlamEngine::thdLoopClosure()
         kd_keyframes_.setInputCloud(pl_kdmap_);
         history_kfsize_ = pl_kdmap_->size();
       }
-      loop_detect_ = 1;
+      loop_detect_.store(1);
 
       vector<int> ids2 = ids;
       ids2.pop_back();

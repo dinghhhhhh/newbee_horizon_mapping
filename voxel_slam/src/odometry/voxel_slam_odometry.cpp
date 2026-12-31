@@ -1,6 +1,5 @@
-#include <unistd.h>
-
 #include "file_reader_writer.hpp"
+#include "idle_wait.hpp"
 #include "result_output.hpp"
 #include "slam_initialization.hpp"
 #include "slam_utilities.hpp"
@@ -31,7 +30,7 @@ void VoxelSlamEngine::thdOdometryLocalmapping()
   while (slamOk() && running_.load())
   {
     // 回环检测触发后刷新局部位姿参考
-    if (loop_detect_ == 1)
+    if (loop_detect_.load() == 1)
     {
       loopUpdate();
       last_pos = x_curr_.p;
@@ -45,6 +44,10 @@ void VoxelSlamEngine::thdOdometryLocalmapping()
     }
 
     deque<ImuSamplePtr> imus;
+    if (sensors_.droppedLidar() > 0 || sensors_.droppedImu() > 0)
+    {
+      publishStatus(SlamStatus::Degraded, "sensor queue overflow", nowSec());
+    }
     // 同步点云+IMU；失败时做地图/内存释放
     if (!sensors_.syncPackages(pcl_curr, imus, odom_ekf_))
     {
@@ -88,7 +91,7 @@ void VoxelSlamEngine::thdOdometryLocalmapping()
         malloc_trim(0);
       }
 
-      sleep(0.001);
+      idleWaitMs(1);
       continue;
     }
 
@@ -194,7 +197,7 @@ void VoxelSlamEngine::thdOdometryLocalmapping()
         mtx_loop_.lock();
         buf_lba2loop_tem_.swap(buf_lba2loop_);
         mtx_loop_.unlock();
-        reset_flag_ = 1;
+        reset_flag_.store(1);
 
         motion_init_flag = 1;
         history_kfsize_ = 0;
@@ -208,7 +211,7 @@ void VoxelSlamEngine::thdOdometryLocalmapping()
       t4 = nowSec();
 
       // 窗口满：滑窗 BA（可选重力联合优化）
-      if (g_update_ == 2)
+      if (g_update_.load() == 2)
       {
         LidarInertialGravityBaOptimizer opt_lsv;
         opt_lsv.imu_coef_ = params_.imu_coef;
@@ -216,7 +219,7 @@ void VoxelSlamEngine::thdOdometryLocalmapping()
         opt_lsv.dampingIter(x_buf_, voxhess, imu_pre_buf_, resis, &hess, 5);
         printf("g update: %lf %lf %lf: %lf\n", x_buf_[0].g[0], x_buf_[0].g[1], x_buf_[0].g[2],
                x_buf_[0].g.norm());
-        g_update_ = 0;
+        g_update_.store(0);
         x_curr_.g = x_buf_[win_count_ - 1].g;
       }
       else
