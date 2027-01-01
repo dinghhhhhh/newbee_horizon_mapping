@@ -8,8 +8,13 @@
 
 #include <Eigen/Eigenvalues>
 
-#include "point_with_variance.hpp"
-#include "tools.hpp"
+#include "odometry/point_with_variance.hpp"
+#include "common/imu_state.hpp"
+#include "common/point_cluster.hpp"
+#include "common/point_types.hpp"
+#include "common/so3.hpp"
+#include "common/voxel_downsample.hpp"
+#include "common/voxel_index.hpp"
 
 /**
  * @class LidarFactor

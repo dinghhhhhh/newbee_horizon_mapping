@@ -46,6 +46,21 @@ flowchart TD
 
 ## 2. 传感器同步
 
+```mermaid
+flowchart TD
+  syncStart[syncPackages] --> hasScan{已有当前扫描?}
+  hasScan -->|否| takeCloud[从 SensorSync 取一帧点云]
+  takeCloud --> scanEnd[用最大 curvature 得到扫描结束时间]
+  hasScan -->|是| scanEnd
+  scanEnd --> imuCover{最新 IMU 已覆盖扫描结束?}
+  imuCover -->|否| waitImu[等待后续 IMU]
+  waitImu --> imuCover
+  imuCover -->|是| takeImu[取出覆盖该扫描的 IMU]
+  takeImu --> imuEnough{IMU 多于 4 条?}
+  imuEnough -->|否| failFrame[本帧同步失败]
+  imuEnough -->|是| okFrame[同步成功]
+```
+
 里程计线程循环调用 `syncPackages`：
 
 1. 若还没有当前扫描，从 `SensorSync` 取一帧，用点的最大 `curvature` 得到扫描结束时间。
@@ -113,6 +128,29 @@ flowchart TD
 
 ## 7. 回环线程如何跟上前端
 
+```mermaid
+flowchart TD
+  waitBuf[等待 buf_lba2loop_] --> takeScan[取出边缘化扫描]
+  takeScan --> addGraph[加入 scan_poses 与里程计边]
+  addGraph --> winFull{攒满 win_size?}
+  winFull -->|否| waitBuf
+  winFull -->|是| makeKf{需要生成关键帧?}
+  makeKf -->|否| waitBuf
+  makeKf -->|是| stdSearch[提取 STD 并检索]
+  stdSearch --> scoreOk{分数过阈?}
+  scoreOk -->|否| waitBuf
+  scoreOk -->|是| icp[点面 ICP]
+  icp --> icpOk{ICP 与漂移比通过?}
+  icpOk -->|否| waitBuf
+  icpOk -->|是| addLoop[加回环边]
+  addLoop --> needOpt{需要 ISAM2?}
+  needOpt -->|否| waitBuf
+  needOpt -->|是| pgo[PGO 回写位姿]
+  pgo --> rebuild[重建 map_loop]
+  rebuild --> flag[loop_detect = 1]
+  flag --> waitBuf
+```
+
 回环线程大部分时间在等 `buf_lba2loop_`。每取出一帧：
 
 1. 加入当前会话 `scan_poses_`
@@ -152,6 +190,19 @@ flowchart TD
 这就是论文里电梯、长廊等退化场景的处理方式：先承认当前会话已经不可靠，再在环境恢复后重定位回旧地图。
 
 ## 10. 结束建图
+
+```mermaid
+flowchart TD
+  setFinish[finish = true] --> odomExit[里程计线程退出并释放局部地图]
+  odomExit --> drain[回环线程排空队列]
+  drain --> handshake[发起 gba_handshake]
+  handshake --> globalBa[全局线程做全局 BA]
+  globalBa --> topDown[topDownProcess 最终 ISAM2]
+  topDown --> saveMap{is_save_map = 1?}
+  saveMap -->|是| writeFiles[写 alidarState.txt 与 edge.txt]
+  saveMap -->|否| done[会话结束]
+  writeFiles --> done
+```
 
 ```bash
 ros2 param set /voxelslam finish true

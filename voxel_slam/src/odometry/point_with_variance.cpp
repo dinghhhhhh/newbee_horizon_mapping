@@ -1,4 +1,4 @@
-#include "point_with_variance.hpp"
+#include "odometry/point_with_variance.hpp"
 
 using namespace std;
 

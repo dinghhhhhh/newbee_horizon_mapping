@@ -8,14 +8,13 @@ ROS 2 Jazzy 版 Voxel-SLAM 建图组件，只支持 Livox Mid360(s)。算法流�
 
 ```
 voxel_slam/
-  src/voxel_slam_node.hpp/.cpp   ROS 2 component：参数、订阅、发布、TF，实现 SlamSink
-  src/engine/                    VoxelSlamEngine 生命周期与 GBA 握手
-  src/common/                    IMU 样本、SlamParams、运行时转发、ROS 参数读取
-  src/core/                      引擎声明、配置初始化、运动初始化、多线程切图
-  src/odometry/                  IMU EKF、预积分、SensorSync、LIO
-  src/voxel_map/                 体素八叉树、Local BA、GBA
-  src/descriptor/                BTC / STD 描述子
-  src/loop_closure/              回环检测与位姿图
+  src/node/                      ROS 2 component：参数、订阅、发布、TF，实现 SlamSink
+  src/engine/                    VoxelSlamEngine 声明、构造、生命周期与 GBA 握手
+  src/common/                    IMU 样本、SlamParams、运行时转发、数学工具
+  src/odometry/                  SensorSync、IMU EKF、预积分、LIO、里程计线程
+  src/mapping/                   运动初始化、局部体素地图、Local BA
+  src/loop/                      STD 描述子、ICP、位姿图、回环线程
+  src/global/                    GBA / HBA
   src/io/                        SlamSink、点云解析、VisualPublisher、MapArchive
   config/mid360.yaml             Mid360(s) 参数
   launch/                        ROS 2 launch

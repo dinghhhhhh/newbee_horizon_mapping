@@ -4,8 +4,8 @@
 #include <Eigen/Core>
 #include <gtest/gtest.h>
 
-#include "imu_state.hpp"
-#include "slam_initialization.hpp"
+#include "common/imu_state.hpp"
+#include "mapping/motion_initializer.hpp"
 
 TEST(AlignGravity, UprightGravityStaysFinite)
 {

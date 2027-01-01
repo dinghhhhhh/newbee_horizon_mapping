@@ -11,6 +11,9 @@
 #include <Eigen/Core>
 #include <Eigen/Geometry>
 
+// 旧代码把 i33 当对象用：i33 * dt。保留该写法，避免大面积改公式。
+static const Eigen::Matrix3d i33 = Eigen::Matrix3d::Identity();
+
 #define SKEW_SYM_MATRX(v) 0.0, -v[2], v[1], v[2], 0.0, -v[0], -v[1], v[0], 0.0
 
 /** @brief SO(3) 指数映射：轴角向量 → 旋转矩阵 */

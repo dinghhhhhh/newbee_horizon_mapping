@@ -13,9 +13,9 @@
 #include <pcl/point_cloud.h>
 #include <pcl/point_types.h>
 
-#include "imu_state.hpp"
-#include "point_types.hpp"
-#include "slam_status.hpp"
+#include "common/imu_state.hpp"
+#include "common/point_types.hpp"
+#include "common/slam_status.hpp"
 
 enum class CloudId
 {

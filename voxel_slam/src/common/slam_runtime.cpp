@@ -1,6 +1,6 @@
 #include <chrono>
 
-#include "slam_runtime.hpp"
+#include "common/slam_runtime.hpp"
 
 namespace
 {

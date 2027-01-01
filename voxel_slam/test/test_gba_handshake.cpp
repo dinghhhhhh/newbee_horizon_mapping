@@ -5,7 +5,7 @@
 
 #include <gtest/gtest.h>
 
-#include "gba_handshake.hpp"
+#include "engine/gba_handshake.hpp"
 
 TEST(GbaHandshake, WaitReturnsAfterBottomUpDone)
 {

@@ -1,7 +1,7 @@
 #include <cstdio>
 #include <cstdlib>
 
-#include "ekf_imu.hpp"
+#include "odometry/ekf_imu.hpp"
 
 using namespace std;
 

@@ -1,4 +1,4 @@
-#include "lidar_factor.hpp"
+#include "odometry/lidar_factor.hpp"
 
 using namespace std;
 

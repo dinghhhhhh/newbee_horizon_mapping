@@ -6,7 +6,7 @@
 #ifndef COMMON_POINT_CLUSTER_HPP
 #define COMMON_POINT_CLUSTER_HPP
 
-#include "imu_state.hpp"
+#include "common/imu_state.hpp"
 
 class PointCluster
 {

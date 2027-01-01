@@ -6,8 +6,8 @@
 #include <sensor_msgs/msg/point_cloud2.hpp>
 #include <sensor_msgs/msg/point_field.hpp>
 
-#include "lidar_parser.hpp"
-#include "point_types.hpp"
+#include "io/lidar_parser.hpp"
+#include "common/point_types.hpp"
 
 namespace
 {

@@ -9,11 +9,11 @@
 #include <pcl/point_cloud.h>
 #include <pcl/point_types.h>
 
-#include "imu_state.hpp"
-#include "slam_runtime.hpp"
-#include "slam_sink.hpp"
-#include "slam_status.hpp"
-#include "voxel_slam.hpp"
+#include "common/imu_state.hpp"
+#include "common/slam_runtime.hpp"
+#include "io/slam_sink.hpp"
+#include "common/slam_status.hpp"
+#include "engine/voxel_slam_engine.hpp"
 
 namespace
 {

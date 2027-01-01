@@ -4,9 +4,9 @@
 #include <gtest/gtest.h>
 #include <rclcpp/time.hpp>
 
-#include "imu_state.hpp"
-#include "ros_convert.hpp"
-#include "slam_status.hpp"
+#include "common/imu_state.hpp"
+#include "io/ros_convert.hpp"
+#include "common/slam_status.hpp"
 
 namespace
 {

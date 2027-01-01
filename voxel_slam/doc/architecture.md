@@ -57,14 +57,12 @@ ros2 component load /ComponentManager voxel_slam VoxelSlamNode --node-name voxel
 
 论文用三层结构组织点云：
 
-```text
-原始扫描 10 Hz
-    │  连续 win_size 帧边缘化扫描
-    ▼
-关键帧 Keyframe     回环描述子、关键帧 BA
-    │  窗口 10、步长 5
-    ▼
-子图 / submap       会话结束时的全局 BA
+```mermaid
+flowchart TD
+  scan[原始扫描 10 Hz] -->|连续 win_size 帧边缘化扫描| keyframe[关键帧 Keyframe]
+  keyframe -->|窗口 10 步长 5| submap[子图 submap]
+  keyframe --> loopDesc[回环描述子与关键帧 BA]
+  submap --> globalBa[会话结束时的全局 BA]
 ```
 
 当前代码对应关系：

@@ -2,6 +2,19 @@
 
 按“先输入、再初始化、再跟踪、再回环”的顺序查。多数现场问题不在 BA 公式，而在时间、外参和几何约束。
 
+```mermaid
+flowchart TD
+  start[现场异常] --> input{点云 IMU 时间戳正常?}
+  input -->|否| fixInput[先修输入与 YAML 节点名]
+  input -->|是| init{初始化成功?}
+  init -->|否| fixInit[查重力 外参 平面约束]
+  init -->|是| track{跟踪稳定?}
+  track -->|否| fixTrack[查退化 Reset 与重影]
+  track -->|是| loop{回环与 finish 正常?}
+  loop -->|否| fixLoop[查 STD ICP 队列与 GBA]
+  loop -->|是| perf[再查实时性与负载]
+```
+
 ## 1. 节点起来了但完全没轨迹
 
 检查：

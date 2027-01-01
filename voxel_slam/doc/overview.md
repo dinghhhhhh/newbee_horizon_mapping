@@ -15,14 +15,16 @@ Voxel-SLAM 是一套完整的 LiDAR-inertial SLAM：在实时估计当前状态�
 
 ## 五个模块
 
-```text
-LiDAR + IMU
-    │
-    ▼
-初始化 ──► 里程计 ──► 局部建图 ──► 回环 ──► 全局建图
-              │            │           │
-              └────────────┴───────────┘
-                     自适应体素地图
+```mermaid
+flowchart TD
+  sensors[LiDAR + IMU] --> init[初始化]
+  init --> odom[里程计]
+  odom --> localMap[局部建图]
+  localMap --> loop[回环]
+  loop --> gba[全局建图]
+  odom --> voxelMap[自适应体素地图]
+  localMap --> voxelMap
+  loop --> voxelMap
 ```
 
 | 模块 | 数据关联 | 作用 |

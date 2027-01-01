@@ -6,8 +6,8 @@
 #ifndef COMMON_IMU_STATE_HPP
 #define COMMON_IMU_STATE_HPP
 
-#include "point_types.hpp"
-#include "so3.hpp"
+#include "common/point_types.hpp"
+#include "common/so3.hpp"
 
 /**
  * @struct ImuState

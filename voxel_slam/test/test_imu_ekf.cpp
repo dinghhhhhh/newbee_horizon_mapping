@@ -4,9 +4,9 @@
 #include <gtest/gtest.h>
 #include <pcl/point_cloud.h>
 
-#include "ekf_imu.hpp"
-#include "imu_sample.hpp"
-#include "point_types.hpp"
+#include "odometry/ekf_imu.hpp"
+#include "common/imu_sample.hpp"
+#include "common/point_types.hpp"
 
 namespace
 {

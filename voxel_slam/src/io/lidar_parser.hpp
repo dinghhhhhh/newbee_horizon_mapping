@@ -9,7 +9,7 @@
 #include <pcl/point_cloud.h>
 #include <sensor_msgs/msg/point_cloud2.hpp>
 
-#include "point_types.hpp"
+#include "common/point_types.hpp"
 
 /** @brief 点云解析参数：盲区半径（米）与抽点间隔 */
 struct LidarParseConfig

@@ -1,4 +1,4 @@
-#include "sensor_sync.hpp"
+#include "odometry/sensor_sync.hpp"
 
 namespace
 {

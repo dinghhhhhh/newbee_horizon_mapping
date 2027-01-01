@@ -3,20 +3,18 @@
 ## 源码地图
 
 ```text
-src/voxel_slam_node.*          ROS 2 component，实现 SlamSink
-src/engine/                    引擎生命周期与 GBA 握手
+src/node/                      ROS 2 component，实现 SlamSink；ros2.hpp 仅节点使用
+src/engine/                    VoxelSlamEngine 声明、构造、生命周期与 GBA 握手
 src/common/imu_sample.hpp      算法侧 IMU 样本
 src/common/slam_params.hpp     体素 / IMU / GBA 运行参数
 src/common/slam_runtime.hpp    把时钟、退出、发布转发到 SlamSink
-src/common/ros2.hpp            仅节点使用的参数读取
-src/core/voxel_slam.hpp        VoxelSlamEngine 声明与共享状态
-src/core/slam_initialization.* MotionInitializer
-src/core/slam_utilities.*      回环后地图切换、关键帧回载
-src/core/voxel_slam_multi_map.cpp
-src/odometry/                  SensorSync、EKF、预积分、LIO
-src/voxel_map/                 八叉树、局部 BA、GBA
-src/descriptor/                STD / BTC 描述子
-src/loop_closure/              回环线程、PGO、ICP
+src/mapping/motion_initializer.* MotionInitializer
+src/loop/loop_utilities.*      回环后地图切换、关键帧回载
+src/mapping/local_map_threads.cpp
+src/odometry/                  SensorSync、EKF、预积分、LIO、里程计线程
+src/mapping/                   八叉树、局部 BA、运动初始化
+src/loop/                      STD 描述子、回环线程、PGO、ICP
+src/global/                    GBA / HBA
 src/io/                        SlamSink、点云解析、会话目录、VisualPublisher、MapArchive
 ```
 
@@ -26,17 +24,17 @@ src/io/                        SlamSink、点云解析、会话目录、VisualPu
 
 | 类型 | 文件 | 说明 |
 | --- | --- | --- |
-| `ImuSample` | `imu_sample.hpp` | `t, acc, gyr` |
-| `ImuState` | `imu_state.hpp` | 15 维状态 + 重力 + 协方差 |
-| `PointVar` | `point_with_variance.hpp` | 点坐标 + 协方差 |
-| `PointCluster` | `point_cluster.hpp` | BALM2 点簇 |
-| `OctoTree` | `octree.hpp` | 局部自适应体素 |
-| `LidarFactor` | `lidar_factor.hpp` | 平面 BA 因子集合 |
-| `ScanPose` | `scan_pose.hpp` | 回环用扫描节点 |
-| `Keyframe` | `octree.hpp` | 回环 / GBA 关键帧 |
-| `StdManager` | `std_manager.hpp` | 描述子库 |
-| `VoxelSlamConfig` | `voxel_slam.hpp` | 节点填好的全部算法参数 |
-| `SlamParams` | `slam_params.hpp` | 注入到地图 / BA / 预积分的运行参数 |
+| `ImuSample` | `common/imu_sample.hpp` | `t, acc, gyr` |
+| `ImuState` | `common/imu_state.hpp` | 15 维状态 + 重力 + 协方差 |
+| `PointVar` | `odometry/point_with_variance.hpp` | 点坐标 + 协方差 |
+| `PointCluster` | `common/point_cluster.hpp` | BALM2 点簇 |
+| `OctoTree` | `mapping/octree.hpp` | 局部自适应体素 |
+| `LidarFactor` | `odometry/lidar_factor.hpp` | 平面 BA 因子集合 |
+| `ScanPose` | `loop/scan_pose.hpp` | 回环用扫描节点 |
+| `Keyframe` | `mapping/octree.hpp` | 回环 / GBA 关键帧 |
+| `StdManager` | `loop/std_manager.hpp` | 描述子库 |
+| `VoxelSlamConfig` | `engine/voxel_slam_engine.hpp` | 节点填好的全部算法参数 |
+| `SlamParams` | `common/slam_params.hpp` | 注入到地图 / BA / 预积分的运行参数 |
 
 ## 线程与锁
 

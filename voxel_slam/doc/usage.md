@@ -127,6 +127,19 @@ General:
 
 ## 推荐操作顺序
 
+```mermaid
+flowchart TD
+  checkTopic[确认点云与 IMU 有数据] --> editYaml[修改 save_path 与外参]
+  editYaml --> launch[启动 launch]
+  launch --> initMove[初始化阶段走有结构的路径]
+  initMove --> mapping[正常扫图]
+  mapping --> finish[finish = true]
+  finish --> keep{需要复用会话?}
+  keep -->|是| keepFiles[保留会话目录与 edge.txt]
+  keep -->|否| stopNode[停止节点]
+  keepFiles --> stopNode
+```
+
 1. 确认 Mid360 点云和 IMU 话题有数据
 2. 修改 `mid360.yaml` 的 `save_path`、外参。默认 `save_path` 为空，打开 `is_save_map` 前必须写成可写目录
 3. 启动 launch

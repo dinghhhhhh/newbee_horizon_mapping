@@ -109,6 +109,19 @@ min  1/2 Σ || r_{i,i+1}^{IMU} ||^2_{Σ^{-1}}  +  Σ λ_min(voxel_j)
 
 **由粗到精的 BA**
 
+```mermaid
+flowchart TD
+  coarse[粗轨迹与原始点云] --> iter[去畸变 切体素 组装平面因子]
+  iter --> gbaOpt[LiBaOptimizerGravity]
+  gbaOpt --> drop{残差下降小于 5% 且至少 2 轮?}
+  drop -->|否| iter
+  drop -->|是| align[alignGravity 并收紧平面阈值]
+  align --> refine[继续优化]
+  refine --> ok{特征值与重力模长合格?}
+  ok -->|是| success[初始化成功]
+  ok -->|否| fail[清空窗口继续攒下一窗]
+```
+
 最多 10 轮：
 
 1. 前几轮放宽平面阈值：`min_eigen_value = 0.02`，特征值比阈值按 `1/4`。

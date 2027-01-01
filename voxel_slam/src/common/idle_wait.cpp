@@ -1,4 +1,4 @@
-#include "idle_wait.hpp"
+#include "common/idle_wait.hpp"
 
 #include <chrono>
 #include <thread>

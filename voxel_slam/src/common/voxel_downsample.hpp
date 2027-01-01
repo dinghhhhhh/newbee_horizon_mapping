@@ -8,8 +8,8 @@
 
 #include <unordered_map>
 
-#include "point_types.hpp"
-#include "voxel_index.hpp"
+#include "common/point_types.hpp"
+#include "common/voxel_index.hpp"
 
 /** @brief 同体素内点取均值，curvature 计点数 */
 inline void downSamplingVoxel(pcl::PointCloud<PointType> & pl_feat, double voxel_size)

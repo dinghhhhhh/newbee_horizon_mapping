@@ -10,9 +10,14 @@
 #include <deque>
 #include <mutex>
 
-#include "ekf_imu.hpp"
-#include "imu_sample.hpp"
-#include "tools.hpp"
+#include "odometry/ekf_imu.hpp"
+#include "common/imu_sample.hpp"
+#include "common/imu_state.hpp"
+#include "common/point_cluster.hpp"
+#include "common/point_types.hpp"
+#include "common/so3.hpp"
+#include "common/voxel_downsample.hpp"
+#include "common/voxel_index.hpp"
 
 class SensorSync
 {

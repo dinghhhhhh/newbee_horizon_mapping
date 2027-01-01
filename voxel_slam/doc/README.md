@@ -29,6 +29,7 @@
 ## 约定
 
 - 专业名词保留英文：IMU、LIO、BA、PGO、GBA、BTC、STD、TF、PointCloud2。
+- 流程图用 Mermaid 绘制，公式、参数表和目录树仍用普通 Markdown。
 - 坐标系：世界系 `camera_init`，机体 / IMU 系对应 TF 子坐标系 `aft_mapped`。
 - 时间单位默认秒；点云 `curvature` 在本系统中存放相对扫描起点的时间。
 - 本包只支持 **Ubuntu 24.04 + ROS 2 Jazzy**，雷达限定 **Livox Mid360(s)**。

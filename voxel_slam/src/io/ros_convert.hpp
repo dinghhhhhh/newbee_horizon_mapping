@@ -13,8 +13,8 @@
 #include <nav_msgs/msg/odometry.hpp>
 #include <nav_msgs/msg/path.hpp>
 
-#include "imu_state.hpp"
-#include "slam_status.hpp"
+#include "common/imu_state.hpp"
+#include "common/slam_status.hpp"
 
 nav_msgs::msg::Odometry toOdometry(const ImuState & state);
 geometry_msgs::msg::PoseStamped toPoseStamped(const ImuState & state);

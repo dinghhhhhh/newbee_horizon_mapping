@@ -4,10 +4,10 @@
 #include <Eigen/Core>
 #include <gtest/gtest.h>
 
-#include "octree.hpp"
-#include "point_with_variance.hpp"
-#include "slam_params.hpp"
-#include "voxel_operations.hpp"
+#include "mapping/octree.hpp"
+#include "odometry/point_with_variance.hpp"
+#include "common/slam_params.hpp"
+#include "mapping/voxel_operations.hpp"
 
 namespace
 {

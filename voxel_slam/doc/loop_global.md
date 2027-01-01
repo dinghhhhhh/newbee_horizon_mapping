@@ -40,6 +40,23 @@ Mid360 默认参数在 `btc_config.cpp`，不走 YAML。关键项：
 
 ## 4. 几何校验
 
+```mermaid
+flowchart TD
+  descHit[描述子命中] --> icp[icpNormal 点面 ICP]
+  icp --> conv{收敛且法向特征值合格?}
+  conv -->|否| drop[丢弃候选]
+  conv -->|是| drift[计算 drift_p]
+  drift --> session{当前会话还是跨会话?}
+  session -->|当前会话| ratio{drift_p / span 小于 ratio_drift?}
+  session -->|首次跨会话| reloc[直接接受并重定位]
+  session -->|再次跨会话| prevRatio{drift_p / jours 小于 0.05?}
+  ratio -->|否| drop
+  ratio -->|是| addEdge[加回环边]
+  prevRatio -->|否| drop
+  prevRatio -->|是| addEdge
+  reloc --> addEdge
+```
+
 描述子给出粗相对位姿后，`icpNormal` 做点-面 ICP：
 
 - 目标云建 KD-tree
@@ -130,14 +147,11 @@ Mid360 配置里 `ratio_drift = 0.01`，比论文举例的更严或同量级，�
 
 `thdGlobalmapping` 在会话进行中持续工作：
 
-```text
-关键帧窗口 size=10, stride=5
-    │
-    ▼
-hbaAddEdge: 纯雷达 BA
-    │
-    ▼
-子图 Keyframe + 关键帧之间的相对边 gba_edges1_
+```mermaid
+flowchart TD
+  kfWin[关键帧窗口 size=10 stride=5] --> hba[hbaAddEdge 纯雷达 BA]
+  hba --> submap[子图 Keyframe]
+  hba --> edges[相对边 gba_edges1_]
 ```
 
 窗口内第一帧位姿作为子图坐标原点。BA 使用 `OctreeGBA`，体素参数来自 `GBA.*`。在线阶段 `max_iter = 1`，优先保证跟得上关键帧产生速度。
@@ -145,6 +159,18 @@ hbaAddEdge: 纯雷达 BA
 相邻窗口重叠 5 帧，是为了让子图之间有足够共视。
 
 ## 9. 会话结束的分层优化
+
+```mermaid
+flowchart TD
+  finish[finish 且回环队列空] --> rebuildGraph[用全部回环边重建位姿图]
+  rebuildGraph --> handshake[发起 gba_handshake]
+  handshake --> remain[剩余关键帧做成子图]
+  remain --> submapBa[连通子图全局 BA]
+  submapBa --> edges2[写入 gba_edges2]
+  edges2 --> topDown[topDownProcess 加回扫描级位姿图]
+  topDown --> isam[最终 ISAM2]
+  isam --> publish[回写位姿并发布全局地图]
+```
 
 `finish=true` 且回环队列空后：
 
